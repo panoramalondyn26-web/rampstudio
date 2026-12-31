@@ -82,7 +82,6 @@
       gap: 8px;
     }
 
-    /* 1. GÓRA: Ekran główny (kompaktowy pod telefon) */
     .viewer-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
@@ -114,7 +113,6 @@
     .ratio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .ratio-row button { padding: 6px 4px; font-size: 12px; }
 
-    /* 2. ŚRODEK: Oś czasu z markerami */
     .timeline-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
@@ -160,7 +158,6 @@
     }
     .marker-chip.selected { border-color: #fff; background: rgba(255,77,79,.45); }
 
-    /* 3. DÓŁ: Zakładki Speed Ramp / Motion Blur (zawsze w pełni widoczne) */
     .controls-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
@@ -514,6 +511,30 @@
     return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
   }
 
+  // Pomocnicza funkcja rysująca wyraźną przerywaną linię markera + badge M1/M2 na samym wierzchu
+  function drawMarkerOverlay(ctx, x, h, label, isSelected) {
+    ctx.save();
+    ctx.strokeStyle = isSelected ? '#ffffff' : '#ff2a2a';
+    ctx.lineWidth = isSelected ? 3.5 : 3;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const bw = 30, bh = 18;
+    const bx = Math.max(2, Math.min(ctx.canvas.width - bw - 2, x - bw / 2));
+    ctx.fillStyle = isSelected ? '#ffffff' : '#ff2a2a';
+    ctx.fillRect(bx, 2, bw, bh);
+    ctx.fillStyle = isSelected ? '#000000' : '#ffffff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, bx + bw / 2, 11);
+    ctx.restore();
+  }
+
   function renderMarkersChips() {
     markerList.innerHTML = '';
     const dur = getDuration();
@@ -554,13 +575,13 @@
 
     markers.forEach((m, i) => {
       const x = 14 + m.t * (w - 28);
-      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff4d4f';
-      tCtx.lineWidth = 2.5;
+      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff2a2a';
+      tCtx.lineWidth = 3;
       tCtx.beginPath(); tCtx.moveTo(x, 8); tCtx.lineTo(x, h - 6); tCtx.stroke();
 
       tCtx.beginPath();
       tCtx.arc(x, 16, i === selectedMarker ? 8 : 6.5, 0, Math.PI * 2);
-      tCtx.fillStyle = '#ff4d4f';
+      tCtx.fillStyle = '#ff2a2a';
       tCtx.fill();
       tCtx.strokeStyle = '#fff';
       tCtx.lineWidth = 2;
@@ -578,7 +599,7 @@
     bCtx.clearRect(0, 0, w, h);
 
     bCtx.fillStyle = '#1b1430';
-    bCtx.fillRect(14, 18, w - 28, h - 30);
+    bCtx.fillRect(14, 22, w - 28, h - 34);
 
     bCtx.beginPath();
     bCtx.moveTo(14, h - 12);
@@ -586,7 +607,7 @@
       const tn = i / 80;
       const lvl = sampleBlurLevel(tn);
       const x = 14 + tn * (w - 28);
-      const y = (h - 12) - lvl * (h - 30);
+      const y = (h - 12) - lvl * (h - 34);
       bCtx.lineTo(x, y);
     }
     bCtx.lineTo(w - 14, h - 12);
@@ -594,30 +615,16 @@
     bCtx.fillStyle = activeTier === 'super' ? 'rgba(192,132,252,.55)' : 'rgba(168,85,247,.38)';
     bCtx.fill();
 
-    markers.forEach((m, i) => {
-      const mx = 14 + m.t * (w - 28);
-      bCtx.save();
-      bCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
-      bCtx.lineWidth = 2;
-      bCtx.setLineDash([6, 4]);
-      bCtx.beginPath(); bCtx.moveTo(mx, 0); bCtx.lineTo(mx, h); bCtx.stroke();
-      bCtx.setLineDash([]);
-      bCtx.fillStyle = '#ffe4e6';
-      bCtx.font = 'bold 13px sans-serif';
-      bCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 4), 14);
-      bCtx.restore();
-    });
+    // Playhead
+    const px = 14 + normT * (w - 28);
+    bCtx.strokeStyle = '#38bdf8';
+    bCtx.lineWidth = 3;
+    bCtx.beginPath(); bCtx.moveTo(px, 2); bCtx.lineTo(px, h - 2); bCtx.stroke();
 
+    // Fioletowe punkty bluru
     blurMarks.forEach((m, i) => {
       const x = 14 + m.t * (w - 28);
-      const y = (h - 12) - m.level * (h - 30);
-      bCtx.save();
-      bCtx.strokeStyle = i === selectedBlurMark ? 'rgba(255,255,255,.85)' : 'rgba(192,132,252,.5)';
-      bCtx.lineWidth = 1.6;
-      bCtx.setLineDash([4, 4]);
-      bCtx.beginPath(); bCtx.moveTo(x, 0); bCtx.lineTo(x, h); bCtx.stroke();
-      bCtx.restore();
-
+      const y = (h - 12) - m.level * (h - 34);
       bCtx.beginPath();
       bCtx.arc(x, y, i === selectedBlurMark ? 11 : 9, 0, Math.PI * 2);
       bCtx.fillStyle = '#c084fc';
@@ -627,10 +634,11 @@
       bCtx.stroke();
     });
 
-    const px = 14 + normT * (w - 28);
-    bCtx.strokeStyle = '#38bdf8';
-    bCtx.lineWidth = 3;
-    bCtx.beginPath(); bCtx.moveTo(px, 2); bCtx.lineTo(px, h - 2); bCtx.stroke();
+    // Linie markerów M1, M2... rysowane na samym wierzchu!
+    markers.forEach((m, i) => {
+      const mx = 14 + m.t * (w - 28);
+      drawMarkerOverlay(bCtx, mx, h, `M${i + 1}`, i === selectedMarker);
+    });
   }
 
   function drawCurve(normT) {
@@ -645,20 +653,6 @@
       cCtx.lineWidth = v === 1.0 ? 2 : 1.2;
       cCtx.beginPath(); cCtx.moveTo(PAD_X, y); cCtx.lineTo(w - PAD_X, y); cCtx.stroke();
       cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 4);
-    });
-
-    markers.forEach((m, i) => {
-      const mx = tToX(m.t);
-      cCtx.save();
-      cCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
-      cCtx.lineWidth = 2.2;
-      cCtx.setLineDash([6, 4]);
-      cCtx.beginPath(); cCtx.moveTo(mx, 0); cCtx.lineTo(mx, h); cCtx.stroke();
-      cCtx.setLineDash([]);
-      cCtx.fillStyle = '#ffe4e6';
-      cCtx.font = 'bold 13px sans-serif';
-      cCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 5), 16);
-      cCtx.restore();
     });
 
     const yBase = speedToY(1.0);
@@ -687,6 +681,12 @@
     cCtx.strokeStyle = '#38bdf8';
     cCtx.lineWidth = 2.5;
     cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
+
+    // Linie markerów M1, M2... rysowane na wierzchu nad wypełnieniem i siatką!
+    markers.forEach((m, i) => {
+      const mx = tToX(m.t);
+      drawMarkerOverlay(cCtx, mx, h, `M${i + 1}`, i === selectedMarker);
+    });
 
     points.forEach((p, i) => {
       const x = tToX(p.t), y = speedToY(p.s);
@@ -815,7 +815,7 @@
     const x = (cx - r.left) * (blurTlCanvas.width / r.width);
     const y = (cy - r.top) * (blurTlCanvas.height / r.height);
     const t = Math.max(0, Math.min(1, (x - 14) / (blurTlCanvas.width - 28)));
-    const level = Math.max(0.05, Math.min(1.0, 1 - (y - 18) / (blurTlCanvas.height - 30)));
+    const level = Math.max(0.05, Math.min(1.0, 1 - (y - 22) / (blurTlCanvas.height - 34)));
     return { x, y, t, level };
   }
   blurTlCanvas.addEventListener('pointerdown', (e) => {
@@ -824,7 +824,7 @@
     let hit = -1, best = 30;
     blurMarks.forEach((m, i) => {
       const mx = 14 + m.t * (blurTlCanvas.width - 28);
-      const my = (blurTlCanvas.height - 12) - m.level * (blurTlCanvas.height - 30);
+      const my = (blurTlCanvas.height - 12) - m.level * (blurTlCanvas.height - 34);
       const d = Math.hypot(x - mx, y - my);
       if (d < best) { best = d; hit = i; }
     });

@@ -16,7 +16,6 @@
       --accent-2: #818cf8;
       --curve: #ff4d4f;
       --blur: #c084fc;
-      --marker: #ff4d4f;
       --ok: #34d399;
     }
 
@@ -29,7 +28,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     header {
@@ -40,66 +39,66 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 12px 14px;
+      padding: 8px 12px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
+    .brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 15px; }
     .dot {
-      width: 11px; height: 11px; border-radius: 50%;
+      width: 10px; height: 10px; border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
-    .actions { display: flex; gap: 8px; }
+    .actions { display: flex; gap: 6px; }
 
     button, .btn-label {
       appearance: none;
       border: 1.5px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 10px 13px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
     }
     button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06101a; border: none; }
     button.mark-btn { background: rgba(255,77,79,.22); border-color: #ff4d4f; color: #ffe4e6; }
     button.blur-btn { background: rgba(192,132,252,.22); border-color: #c084fc; color: #f3e8ff; }
-    button.active { border-color: var(--curve); background: rgba(255,77,79,.26); color: #fff; }
-    button.blur-active { border-color: var(--blur); background: rgba(192,132,252,.32); color: #fff; }
+    button.active { border-color: var(--curve); background: rgba(255,77,79,.28); color: #fff; }
+    button.blur-active { border-color: var(--blur); background: rgba(192,132,252,.34); color: #fff; }
     button:disabled { opacity: .45; cursor: not-allowed; }
 
     .app {
       width: 100%;
       max-width: 680px;
       margin: 0 auto;
-      padding: 10px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 8px;
     }
 
-    /* 1. GÓRA: Ekran główny */
     .viewer-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
     .stage {
       position: relative;
       width: 100%;
-      height: 40vh;
-      min-height: 220px;
+      height: 30vh;
+      min-height: 170px;
+      max-height: 280px;
       background: #040608;
-      border-radius: 10px;
+      border-radius: 9px;
       overflow: hidden;
       display: flex;
       align-items: center;
@@ -107,35 +106,35 @@
     }
     canvas#previewCanvas { max-width: 100%; max-height: 100%; display: block; }
     .hud {
-      position: absolute; top: 8px; left: 8px;
+      position: absolute; top: 6px; left: 6px;
       background: rgba(0,0,0,.82); border: 1px solid rgba(255,255,255,.28);
-      padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+      padding: 4px 8px; border-radius: 7px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
-    .ratio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .ratio-row button { padding: 8px 6px; }
+    .ratio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .ratio-row button { padding: 6px 4px; font-size: 12px; }
 
-    /* 2. ŚRODEK: Oś czasu z markerami */
     .timeline-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
     }
     .transport {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
-    .time-txt { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+    .transport button { padding: 7px 10px; }
+    .time-txt { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 
     canvas#timelineCanvas {
       width: 100%;
-      height: 105px;
-      border-radius: 10px;
+      height: 76px;
+      border-radius: 9px;
       background: #080c14;
       border: 1.5px solid #334155;
       touch-action: none;
@@ -144,14 +143,13 @@
     }
     .marker-list {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
-      min-height: 24px;
     }
     .marker-chip {
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
       font-weight: 700;
       background: rgba(255,77,79,.22);
       border: 1.5px solid rgba(255,77,79,.65);
@@ -160,38 +158,58 @@
     }
     .marker-chip.selected { border-color: #fff; background: rgba(255,77,79,.45); }
 
-    /* 3. DÓŁ: Sterowniki */
     .controls-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 10px;
     }
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .tab-bar button {
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .tab-bar button.tab-speed-active {
+      border-color: var(--curve);
+      background: rgba(255,77,79,.25);
+      color: #fff;
+    }
+    .tab-bar button.tab-blur-active {
+      border-color: var(--blur);
+      background: rgba(192,132,252,.28);
+      color: #fff;
+    }
+    .tab-panel { display: none; flex-direction: column; gap: 8px; }
+    .tab-panel.visible { display: flex; }
+
     .section-title {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--text);
-      margin-bottom: 8px;
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: var(--text);
     }
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    @media (max-width: 500px) { .presets { grid-template-columns: repeat(3, 1fr); } }
-    .presets button { padding: 9px 6px; font-size: 12px; }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    @media (max-width: 480px) { .presets { grid-template-columns: repeat(3, 1fr); } }
+    .presets button { padding: 7px 4px; font-size: 11px; }
 
     .curve-tools, .blur-tools {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
-    .curve-tools button, .blur-tools button { padding: 8px 10px; font-size: 12px; }
-    .curve-hint { font-size: 12px; color: var(--muted); margin-left: auto; }
+    .curve-tools button, .blur-tools button { padding: 7px 9px; font-size: 12px; }
+    .curve-hint { font-size: 11px; color: var(--muted); margin-left: auto; }
 
     canvas#curveCanvas {
       width: 100%;
-      height: 210px;
+      height: 190px;
       border-radius: 10px;
       background: #080c14;
       border: 1.5px solid #334155;
@@ -203,14 +221,13 @@
     .blur-tiers {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 5px;
     }
-    .blur-tiers button { padding: 10px 6px; }
+    .blur-tiers button { padding: 9px 4px; font-size: 12px; }
 
     canvas#blurTimelineCanvas {
       width: 100%;
-      height: 96px;
+      height: 110px;
       border-radius: 10px;
       background: #080c14;
       border: 1.5px solid #4c2e7a;
@@ -219,11 +236,11 @@
       cursor: pointer;
     }
 
-    .slider-row { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-    .slider-row label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .slider-row { display: flex; flex-direction: column; gap: 3px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; }
     .slider-row span { color: var(--text); font-weight: 800; }
-    input[type="range"] { width: 100%; accent-color: var(--blur); height: 28px; }
-    .status { font-size: 13px; font-weight: 600; color: var(--ok); min-height: 18px; }
+    input[type="range"] { width: 100%; accent-color: var(--blur); height: 24px; }
+    .status { font-size: 12px; font-weight: 600; color: var(--ok); min-height: 16px; }
     input[type="file"], video { display: none; }
   </style>
 </head>
@@ -253,7 +270,7 @@
     </div>
   </section>
 
-  <!-- 2. OŚ CZASU Z MARKERAMI POD EKRANEM -->
+  <!-- 2. OŚ CZASU Z MARKERAMI -->
   <section class="timeline-card">
     <div class="transport">
       <button id="playBtn">Play</button>
@@ -262,16 +279,22 @@
       <button id="demoBtn">Demo</button>
       <span class="time-txt"><span id="curTime">0.00s</span> / <span id="durTime">4.00s</span></span>
     </div>
-    <canvas id="timelineCanvas" width="680" height="105"></canvas>
+    <canvas id="timelineCanvas" width="680" height="76"></canvas>
     <div class="marker-list" id="markerList"></div>
   </section>
 
-  <!-- 3. STEROWNIKI NA DOLE -->
+  <!-- 3. PANEL Z ZAKŁADKAMI: SPEED RAMP / MOTION BLUR -->
   <section class="controls-card">
-    <div>
+    <div class="tab-bar">
+      <button id="tabSpeedBtn" class="tab-speed-active">Speed Ramp</button>
+      <button id="tabBlurBtn">Motion Blur</button>
+    </div>
+
+    <!-- ZAKŁADKA SPEED RAMP -->
+    <div id="tabSpeedPanel" class="tab-panel visible">
       <div class="section-title">
         <span>Speed Ramp (DJI Style)</span>
-        <strong id="speedLabel" style="color:var(--curve);font-size:15px;">1.00x</strong>
+        <strong id="speedLabel" style="color:var(--curve);font-size:14px;">1.00x</strong>
       </div>
       <div class="presets" id="presetGroup">
         <button data-preset="normal" class="active">Normalny</button>
@@ -287,28 +310,26 @@
         <button id="delPtBtn">Usuń punkt</button>
         <span class="curve-hint">Przeciągaj <strong>lewo/prawo i góra/dół</strong></span>
       </div>
-      <canvas id="curveCanvas" width="640" height="210"></canvas>
+      <canvas id="curveCanvas" width="640" height="190"></canvas>
     </div>
 
-    <div>
+    <!-- ZAKŁADKA MOTION BLUR -->
+    <div id="tabBlurPanel" class="tab-panel">
       <div class="section-title">
         <span>Motion Blur</span>
-        <strong id="blurModeLabel" style="color:var(--blur);font-size:14px;">Normal</strong>
+        <strong id="blurModeLabel" style="color:var(--blur);font-size:13px;">Normal</strong>
       </div>
-
       <div class="blur-tiers" id="blurTierGroup">
         <button data-tier="normal" class="blur-active">1. Normal</button>
         <button data-tier="medium">2. Medium</button>
         <button data-tier="super">3. Super Blur</button>
       </div>
-
       <div class="blur-tools">
         <button id="addBlurMarkBtn" class="blur-btn">+ Blur Mark</button>
         <button id="delBlurMarkBtn">Usuń blur</button>
         <span class="curve-hint">Oś czasu bluru</span>
       </div>
-      <canvas id="blurTimelineCanvas" width="640" height="96"></canvas>
-
+      <canvas id="blurTimelineCanvas" width="640" height="110"></canvas>
       <div class="slider-row">
         <label>Podbicie siły bluru <span id="blurAmtLabel">55%</span></label>
         <input id="blurAmt" type="range" min="0" max="100" value="55" />
@@ -337,6 +358,11 @@
   const bCtx = blurTlCanvas.getContext('2d');
   const video = document.getElementById('srcVideo');
 
+  const tabSpeedBtn = document.getElementById('tabSpeedBtn');
+  const tabBlurBtn = document.getElementById('tabBlurBtn');
+  const tabSpeedPanel = document.getElementById('tabSpeedPanel');
+  const tabBlurPanel = document.getElementById('tabBlurPanel');
+
   const fileInput = document.getElementById('fileInput');
   const playBtn = document.getElementById('playBtn');
   const markBtn = document.getElementById('markBtn');
@@ -359,8 +385,21 @@
   const blurSamples = document.getElementById('blurSamples');
   const blurSamplesLabel = document.getElementById('blurSamplesLabel');
 
+  tabSpeedBtn.addEventListener('click', () => {
+    tabSpeedPanel.classList.add('visible');
+    tabBlurPanel.classList.remove('visible');
+    tabSpeedBtn.className = 'tab-speed-active';
+    tabBlurBtn.className = '';
+  });
+  tabBlurBtn.addEventListener('click', () => {
+    tabBlurPanel.classList.add('visible');
+    tabSpeedPanel.classList.remove('visible');
+    tabBlurBtn.className = 'tab-blur-active';
+    tabSpeedBtn.className = '';
+  });
+
   const MIN_SPEED = 0.2, MAX_SPEED = 4.0;
-  const PAD_X = 24, PAD_Y = 22;
+  const PAD_X = 24, PAD_Y = 20;
 
   const BLUR_TIERS = {
     normal: { name: 'Normal', mult: 0.45, samples: 5,  trail: 0.42 },
@@ -472,6 +511,30 @@
     return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
   }
 
+  // Pomocnicza funkcja rysująca wyraźną przerywaną linię markera + badge M1/M2 na samym wierzchu
+  function drawMarkerOverlay(ctx, x, h, label, isSelected) {
+    ctx.save();
+    ctx.strokeStyle = isSelected ? '#ffffff' : '#ff2a2a';
+    ctx.lineWidth = isSelected ? 3.5 : 3;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const bw = 30, bh = 18;
+    const bx = Math.max(2, Math.min(ctx.canvas.width - bw - 2, x - bw / 2));
+    ctx.fillStyle = isSelected ? '#ffffff' : '#ff2a2a';
+    ctx.fillRect(bx, 2, bw, bh);
+    ctx.fillStyle = isSelected ? '#000000' : '#ffffff';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, bx + bw / 2, 11);
+    ctx.restore();
+  }
+
   function renderMarkersChips() {
     markerList.innerHTML = '';
     const dur = getDuration();
@@ -493,45 +556,42 @@
     tCtx.clearRect(0, 0, w, h);
 
     tCtx.fillStyle = '#182235';
-    tCtx.fillRect(14, 26, w - 28, 54);
+    tCtx.fillRect(14, 18, w - 28, h - 26);
     tCtx.strokeStyle = '#475569';
     tCtx.lineWidth = 2;
-    tCtx.strokeRect(14, 26, w - 28, 54);
+    tCtx.strokeRect(14, 18, w - 28, h - 26);
 
-    // Podgląd krzywej prędkości na osi czasu
     tCtx.beginPath();
     for (let i = 0; i <= 80; i++) {
       const tn = i / 80;
       const sp = sampleSpeed(tn);
       const x = 14 + tn * (w - 28);
-      const y = 76 - ((sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 46;
+      const y = (h - 12) - ((sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * (h - 36);
       i === 0 ? tCtx.moveTo(x, y) : tCtx.lineTo(x, y);
     }
-    tCtx.strokeStyle = 'rgba(255,77,79,.8)';
+    tCtx.strokeStyle = 'rgba(255,77,79,.85)';
     tCtx.lineWidth = 2.5;
     tCtx.stroke();
 
-    // Markery
     markers.forEach((m, i) => {
       const x = 14 + m.t * (w - 28);
-      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff4d4f';
-      tCtx.lineWidth = 2.5;
-      tCtx.beginPath(); tCtx.moveTo(x, 12); tCtx.lineTo(x, h - 8); tCtx.stroke();
+      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff2a2a';
+      tCtx.lineWidth = 3;
+      tCtx.beginPath(); tCtx.moveTo(x, 8); tCtx.lineTo(x, h - 6); tCtx.stroke();
 
       tCtx.beginPath();
-      tCtx.arc(x, 22, i === selectedMarker ? 10 : 8, 0, Math.PI * 2);
-      tCtx.fillStyle = '#ff4d4f';
+      tCtx.arc(x, 16, i === selectedMarker ? 8 : 6.5, 0, Math.PI * 2);
+      tCtx.fillStyle = '#ff2a2a';
       tCtx.fill();
       tCtx.strokeStyle = '#fff';
       tCtx.lineWidth = 2;
       tCtx.stroke();
     });
 
-    // Playhead
     const px = 14 + normT * (w - 28);
     tCtx.strokeStyle = '#38bdf8';
     tCtx.lineWidth = 3.5;
-    tCtx.beginPath(); tCtx.moveTo(px, 4); tCtx.lineTo(px, h - 4); tCtx.stroke();
+    tCtx.beginPath(); tCtx.moveTo(px, 2); tCtx.lineTo(px, h - 2); tCtx.stroke();
   }
 
   function drawBlurTimeline(normT) {
@@ -539,48 +599,32 @@
     bCtx.clearRect(0, 0, w, h);
 
     bCtx.fillStyle = '#1b1430';
-    bCtx.fillRect(14, 18, w - 28, h - 32);
+    bCtx.fillRect(14, 22, w - 28, h - 34);
 
     bCtx.beginPath();
-    bCtx.moveTo(14, h - 14);
+    bCtx.moveTo(14, h - 12);
     for (let i = 0; i <= 80; i++) {
       const tn = i / 80;
       const lvl = sampleBlurLevel(tn);
       const x = 14 + tn * (w - 28);
-      const y = (h - 14) - lvl * (h - 32);
+      const y = (h - 12) - lvl * (h - 34);
       bCtx.lineTo(x, y);
     }
-    bCtx.lineTo(w - 14, h - 14);
+    bCtx.lineTo(w - 14, h - 12);
     bCtx.closePath();
     bCtx.fillStyle = activeTier === 'super' ? 'rgba(192,132,252,.55)' : 'rgba(168,85,247,.38)';
     bCtx.fill();
 
-    // Czerwone przerywane linie markerów
-    markers.forEach((m, i) => {
-      const mx = 14 + m.t * (w - 28);
-      bCtx.save();
-      bCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
-      bCtx.lineWidth = 2;
-      bCtx.setLineDash([6, 4]);
-      bCtx.beginPath(); bCtx.moveTo(mx, 0); bCtx.lineTo(mx, h); bCtx.stroke();
-      bCtx.setLineDash([]);
-      bCtx.fillStyle = '#ffe4e6';
-      bCtx.font = 'bold 13px sans-serif';
-      bCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 4), 14);
-      bCtx.restore();
-    });
+    // Playhead
+    const px = 14 + normT * (w - 28);
+    bCtx.strokeStyle = '#38bdf8';
+    bCtx.lineWidth = 3;
+    bCtx.beginPath(); bCtx.moveTo(px, 2); bCtx.lineTo(px, h - 2); bCtx.stroke();
 
     // Fioletowe punkty bluru
     blurMarks.forEach((m, i) => {
       const x = 14 + m.t * (w - 28);
-      const y = (h - 14) - m.level * (h - 32);
-      bCtx.save();
-      bCtx.strokeStyle = i === selectedBlurMark ? 'rgba(255,255,255,.85)' : 'rgba(192,132,252,.5)';
-      bCtx.lineWidth = 1.6;
-      bCtx.setLineDash([4, 4]);
-      bCtx.beginPath(); bCtx.moveTo(x, 0); bCtx.lineTo(x, h); bCtx.stroke();
-      bCtx.restore();
-
+      const y = (h - 12) - m.level * (h - 34);
       bCtx.beginPath();
       bCtx.arc(x, y, i === selectedBlurMark ? 11 : 9, 0, Math.PI * 2);
       bCtx.fillStyle = '#c084fc';
@@ -590,40 +634,25 @@
       bCtx.stroke();
     });
 
-    const px = 14 + normT * (w - 28);
-    bCtx.strokeStyle = '#38bdf8';
-    bCtx.lineWidth = 3;
-    bCtx.beginPath(); bCtx.moveTo(px, 4); bCtx.lineTo(px, h - 4); bCtx.stroke();
+    // Linie markerów M1, M2... rysowane na samym wierzchu!
+    markers.forEach((m, i) => {
+      const mx = 14 + m.t * (w - 28);
+      drawMarkerOverlay(bCtx, mx, h, `M${i + 1}`, i === selectedMarker);
+    });
   }
 
   function drawCurve(normT) {
     const w = curveCanvas.width, h = curveCanvas.height;
     cCtx.clearRect(0, 0, w, h);
 
-    // Wyraźna siatka i etykiety prędkości
-    cCtx.font = 'bold 14px sans-serif';
+    cCtx.font = 'bold 13px sans-serif';
     cCtx.fillStyle = '#cbd5e1';
     [0.5, 1.0, 2.0, 3.0, 4.0].forEach(v => {
       const y = speedToY(v);
       cCtx.strokeStyle = v === 1.0 ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.14)';
       cCtx.lineWidth = v === 1.0 ? 2 : 1.2;
       cCtx.beginPath(); cCtx.moveTo(PAD_X, y); cCtx.lineTo(w - PAD_X, y); cCtx.stroke();
-      cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 5);
-    });
-
-    // Wyraźne czerwone przerywane linie markerów
-    markers.forEach((m, i) => {
-      const mx = tToX(m.t);
-      cCtx.save();
-      cCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
-      cCtx.lineWidth = 2.2;
-      cCtx.setLineDash([6, 4]);
-      cCtx.beginPath(); cCtx.moveTo(mx, 0); cCtx.lineTo(mx, h); cCtx.stroke();
-      cCtx.setLineDash([]);
-      cCtx.fillStyle = '#ffe4e6';
-      cCtx.font = 'bold 13px sans-serif';
-      cCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 5), 16);
-      cCtx.restore();
+      cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 4);
     });
 
     const yBase = speedToY(1.0);
@@ -653,7 +682,12 @@
     cCtx.lineWidth = 2.5;
     cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
 
-    // Duże punkty do chwytania palcem
+    // Linie markerów M1, M2... rysowane na wierzchu nad wypełnieniem i siatką!
+    markers.forEach((m, i) => {
+      const mx = tToX(m.t);
+      drawMarkerOverlay(cCtx, mx, h, `M${i + 1}`, i === selectedMarker);
+    });
+
     points.forEach((p, i) => {
       const x = tToX(p.t), y = speedToY(p.s);
       const active = (i === dragCurveIdx || i === selectedPtIdx);
@@ -781,7 +815,7 @@
     const x = (cx - r.left) * (blurTlCanvas.width / r.width);
     const y = (cy - r.top) * (blurTlCanvas.height / r.height);
     const t = Math.max(0, Math.min(1, (x - 14) / (blurTlCanvas.width - 28)));
-    const level = Math.max(0.05, Math.min(1.0, 1 - (y - 18) / (blurTlCanvas.height - 32)));
+    const level = Math.max(0.05, Math.min(1.0, 1 - (y - 22) / (blurTlCanvas.height - 34)));
     return { x, y, t, level };
   }
   blurTlCanvas.addEventListener('pointerdown', (e) => {
@@ -790,7 +824,7 @@
     let hit = -1, best = 30;
     blurMarks.forEach((m, i) => {
       const mx = 14 + m.t * (blurTlCanvas.width - 28);
-      const my = (blurTlCanvas.height - 14) - m.level * (blurTlCanvas.height - 32);
+      const my = (blurTlCanvas.height - 12) - m.level * (blurTlCanvas.height - 34);
       const d = Math.hypot(x - mx, y - my);
       if (d < best) { best = d; hit = i; }
     });
@@ -885,86 +919,3 @@
     blurSamplesLabel.textContent = String(t.samples);
     statusText.textContent = `Tryb Motion Blur: ${t.name}.`;
   });
-
-  markBtn.addEventListener('click', () => {
-    const n = Math.max(0, Math.min(1, getCurrentTime() / getDuration()));
-    markers.push({ t: n, speed: sampleSpeed(n) });
-    markers.sort((a, b) => a.t - b.t);
-    selectedMarker = markers.findIndex(m => Math.abs(m.t - n) < 0.002);
-    renderMarkersChips();
-  });
-  delMarkBtn.addEventListener('click', () => {
-    if (selectedMarker === -1 || !markers.length) return;
-    markers.splice(selectedMarker, 1);
-    selectedMarker = markers.length ? Math.min(selectedMarker, markers.length - 1) : -1;
-    renderMarkersChips();
-  });
-
-  document.getElementById('presetGroup').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-preset]');
-    if (!btn) return;
-    document.querySelectorAll('#presetGroup button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    points = presets[btn.dataset.preset].map(p => ({ ...p }));
-    selectedPtIdx = -1;
-  });
-
-  document.getElementById('ratioGroup').addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-ratio]');
-    if (!btn) return;
-    document.querySelectorAll('#ratioGroup button').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    selectedRatio = btn.dataset.ratio;
-    setCanvasSize();
-  });
-
-  blurAmt.addEventListener('input', () => { blurAmtLabel.textContent = blurAmt.value + '%'; });
-  blurSamples.addEventListener('input', () => { blurSamplesLabel.textContent = blurSamples.value; });
-
-  playBtn.addEventListener('click', () => {
-    isPlaying = !isPlaying;
-    playBtn.textContent = isPlaying ? 'Pause' : 'Play';
-    if (!usingDemo) isPlaying ? video.play().catch(()=>{}) : video.pause();
-  });
-  demoBtn.addEventListener('click', () => { usingDemo = true; video.pause(); demoTime = 0; setCanvasSize(); });
-
-  fileInput.addEventListener('change', () => {
-    const f = fileInput.files[0];
-    if (!f) return;
-    video.src = URL.createObjectURL(f);
-    video.onloadedmetadata = () => { usingDemo = false; video.currentTime = 0; setCanvasSize(); statusText.textContent = `Załadowano: ${f.name}`; };
-  });
-
-  let recorder = null, chunks = [];
-  function stopExport() {
-    if (recorder && recorder.state !== 'inactive') recorder.stop();
-    isExporting = false; exportBtn.disabled = false; exportBtn.textContent = 'Eksport';
-  }
-  exportBtn.addEventListener('click', () => {
-    if (typeof MediaRecorder === 'undefined') return;
-    chunks = [];
-    const stream = preview.captureStream(30);
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-    recorder = new MediaRecorder(stream, { mimeType: mime });
-    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
-    recorder.onstop = () => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-      a.download = 'rampstudio-export.webm';
-      a.click();
-      statusText.textContent = 'Pobrano rampstudio-export.webm';
-    };
-    if (usingDemo) demoTime = 0; else video.currentTime = 0;
-    isExporting = true; isPlaying = true; playBtn.textContent = 'Pause';
-    exportBtn.disabled = true; exportBtn.textContent = 'Nagrywanie...';
-    recorder.start();
-    if (!usingDemo) video.play().catch(()=>{});
-  });
-
-  setCanvasSize();
-  renderMarkersChips();
-  requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>

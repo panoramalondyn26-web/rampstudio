@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RampStudio — Speed Ramp & Motion Blur</title>
+  <title>RampStudio — Timeline Speed Ramp & Motion Blur</title>
   <style>
     :root {
       --bg: #0b0d10;
@@ -14,7 +14,8 @@
       --muted: #93a0b2;
       --accent: #38bdf8;
       --accent-2: #818cf8;
-      --danger: #f87171;
+      --fast: #fb923c;
+      --slow: #34d399;
       --ok: #34d399;
     }
 
@@ -45,7 +46,6 @@
       align-items: center;
       gap: 10px;
       font-weight: 700;
-      letter-spacing: 0.3px;
       font-size: 16px;
     }
     .dot {
@@ -69,7 +69,6 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: 0.15s ease;
     }
     button:hover, .btn-label:hover { border-color: var(--accent); }
     button.primary {
@@ -87,22 +86,18 @@
     main {
       flex: 1;
       display: grid;
-      grid-template-columns: 1fr 360px;
-      gap: 16px;
-      padding: 16px;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+      padding: 14px;
       max-width: 1400px;
       width: 100%;
       margin: 0 auto;
     }
-
     @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
-        padding: 10px;
-      }
+      main { grid-template-columns: 1fr; padding: 10px; }
     }
 
-    .stage-wrap {
+    .stage-wrap, .controls {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -115,8 +110,8 @@
     .canvas-box {
       position: relative;
       width: 100%;
-      min-height: 300px;
-      max-height: 62vh;
+      min-height: 280px;
+      max-height: 54vh;
       background: #050709;
       border-radius: 12px;
       display: flex;
@@ -125,114 +120,123 @@
       overflow: hidden;
       border: 1px solid #1d2430;
     }
-
     canvas#previewCanvas {
       max-width: 100%;
-      max-height: 62vh;
+      max-height: 54vh;
       width: auto;
       height: auto;
       display: block;
       background: #000;
     }
-
     .badge {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text);
+      top: 10px; left: 10px;
+      background: rgba(0,0,0,0.7);
+      border: 1px solid rgba(255,255,255,0.14);
       padding: 4px 8px;
       border-radius: 8px;
       font-size: 12px;
       font-variant-numeric: tabular-nums;
-      backdrop-filter: blur(6px);
     }
 
     .transport {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .timeline-wrap {
-      flex: 1;
-      min-width: 180px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .time-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
+    .time-pill {
+      font-size: 12px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
+      margin-left: auto;
     }
 
-    .controls {
-      background: var(--panel);
+    /* Oś czasu z punktami prędkości (jak w Premiere / Speed Ramp) */
+    .timeline-panel {
+      background: #0d1117;
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 12px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 8px;
+    }
+    .timeline-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .timeline-toolbar button {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+    .legend i {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    canvas#timelineCanvas {
+      width: 100%;
+      height: 128px;
+      border-radius: 8px;
+      background: #07090d;
+      border: 1px solid #1e2633;
+      touch-action: none;
+      cursor: grab;
+      display: block;
+    }
+    canvas#timelineCanvas:active { cursor: grabbing; }
+
+    .kf-inspector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .kf-inspector input[type="range"] {
+      flex: 1;
+      min-width: 130px;
+      accent-color: var(--accent);
     }
 
     .section {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
+      padding-bottom: 12px;
     }
     .section:last-child { border-bottom: none; padding-bottom: 0; }
     .section h3 {
-      margin: 0 0 10px 0;
-      font-size: 13px;
+      margin: 0 0 8px 0;
+      font-size: 12px;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
-
-    .ratio-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .preset-grid {
+    .ratio-grid, .preset-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 10px;
     }
-    .preset-grid button, .ratio-grid button {
-      padding: 7px 6px;
-      font-size: 12px;
-    }
-
-    canvas#curveCanvas {
-      width: 100%;
-      height: 150px;
-      background: #0b0e13;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      touch-action: none;
-      cursor: crosshair;
-      display: block;
-    }
+    .ratio-grid { grid-template-columns: repeat(4, 1fr); }
+    .ratio-grid button, .preset-grid button { padding: 7px 6px; font-size: 12px; }
 
     .slider-row {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .slider-row label {
       display: flex;
@@ -240,25 +244,11 @@
       font-size: 12px;
       color: var(--muted);
     }
-    .slider-row label span {
-      color: var(--text);
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
+    .slider-row label span { color: var(--text); font-weight: 600; }
 
-    .hint {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
-      margin-top: 6px;
-    }
-    .status {
-      font-size: 12px;
-      color: var(--ok);
-      min-height: 16px;
-    }
-    input[type="file"] { display: none; }
-    video#srcVideo { display: none; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .status { font-size: 12px; color: var(--ok); min-height: 16px; }
+    input[type="file"], video#srcVideo { display: none; }
   </style>
 </head>
 <body>
@@ -284,16 +274,35 @@
 
     <div class="transport">
       <button id="playBtn">Play</button>
-      <button id="demoBtn">Tryb Demo</button>
-      <div class="timeline-wrap">
-        <input id="seekBar" type="range" min="0" max="1000" value="0" />
-        <div class="time-row">
-          <span id="curTime">0.00s</span>
-          <span id="durTime">4.00s</span>
+      <button id="demoBtn">Demo</button>
+      <div class="time-pill"><span id="curTime">0.00s</span> / <span id="durTime">4.00s</span></div>
+    </div>
+
+    <div class="timeline-panel">
+      <div class="timeline-toolbar">
+        <button id="addKfBtn">+ Punkt tutaj</button>
+        <button id="delKfBtn">Usuń punkt</button>
+        <button id="resetKfBtn">Reset</button>
+        <div class="legend">
+          <span><i style="background:#34d399"></i>Slow (&lt;1x)</span>
+          <span><i style="background:#38bdf8"></i>1x</span>
+          <span><i style="background:#fb923c"></i>Fast (&gt;1x)</span>
         </div>
       </div>
+
+      <canvas id="timelineCanvas" width="900" height="128"></canvas>
+
+      <div class="kf-inspector">
+        <span>Punkt #<strong id="selKfIdx">1</strong> (<span id="selKfTime">0%</span>):</span>
+        <input id="kfSpeedSlider" type="range" min="0.2" max="4.0" step="0.05" value="1.0" />
+        <strong id="selKfSpeed" style="color:var(--accent)">1.00x</strong>
+      </div>
+      <div class="hint">
+        Przeciągnij <strong>górny pasek</strong>, żeby przesuwać Playhead. Dotknij i przeciągnij <strong>kropkę</strong> na osi czasu, aby zmienić czas (lewo/prawo) i prędkość (góra/dół) jak na krzywej.
+      </div>
     </div>
-    <div class="status" id="statusText">Gotowy. Wgraj wideo z telefonu albo przetestuj w trybie Demo.</div>
+
+    <div class="status" id="statusText">Gotowy. Wgraj wideo lub użyj Demo.</div>
   </section>
 
   <aside class="controls">
@@ -308,7 +317,7 @@
     </div>
 
     <div class="section">
-      <h3>Speed Ramp <span id="curveVal" style="color:var(--accent)">1.00x</span></h3>
+      <h3>Presety Speed Ramp</h3>
       <div class="preset-grid" id="presetGroup">
         <button data-preset="normal" class="active">Normalny</button>
         <button data-preset="montage">Montage</button>
@@ -317,8 +326,6 @@
         <button data-preset="flash">Flash In</button>
         <button data-preset="slow">Slow 0.4x</button>
       </div>
-      <canvas id="curveCanvas" width="320" height="150"></canvas>
-      <div class="hint">Przeciągaj punkty góra/dół (0.2x – 4.0x), aby ustawić krzywą prędkości.</div>
     </div>
 
     <div class="section">
@@ -328,10 +335,9 @@
         <input id="blurAmt" type="range" min="0" max="100" value="45" />
       </div>
       <div class="slider-row">
-        <label>Liczba próbek (smuga) <span id="blurSamplesLabel">4</span></label>
+        <label>Liczba próbek <span id="blurSamplesLabel">4</span></label>
         <input id="blurSamples" type="range" min="1" max="8" value="4" />
       </div>
-      <div class="hint">Miesza poprzednie klatki (frame blending) — im wyższa wartość, tym gładsze rozmycie ruchu.</div>
     </div>
   </aside>
 </main>
@@ -342,27 +348,33 @@
 (() => {
   const preview = document.getElementById('previewCanvas');
   const pCtx = preview.getContext('2d');
-  const curveCanvas = document.getElementById('curveCanvas');
-  const cCtx = curveCanvas.getContext('2d');
+  const tlCanvas = document.getElementById('timelineCanvas');
+  const tCtx = tlCanvas.getContext('2d');
   const video = document.getElementById('srcVideo');
 
   const fileInput = document.getElementById('fileInput');
   const playBtn = document.getElementById('playBtn');
   const demoBtn = document.getElementById('demoBtn');
   const exportBtn = document.getElementById('exportBtn');
-  const seekBar = document.getElementById('seekBar');
+  const addKfBtn = document.getElementById('addKfBtn');
+  const delKfBtn = document.getElementById('delKfBtn');
+  const resetKfBtn = document.getElementById('resetKfBtn');
+  const kfSpeedSlider = document.getElementById('kfSpeedSlider');
+  const selKfIdxEl = document.getElementById('selKfIdx');
+  const selKfTimeEl = document.getElementById('selKfTime');
+  const selKfSpeedEl = document.getElementById('selKfSpeed');
+
   const curTimeEl = document.getElementById('curTime');
   const durTimeEl = document.getElementById('durTime');
   const hudBadge = document.getElementById('hudBadge');
-  const curveValEl = document.getElementById('curveVal');
   const statusText = document.getElementById('statusText');
   const blurAmt = document.getElementById('blurAmt');
   const blurAmtLabel = document.getElementById('blurAmtLabel');
   const blurSamples = document.getElementById('blurSamples');
   const blurSamplesLabel = document.getElementById('blurSamplesLabel');
 
-  const MIN_SPEED = 0.2;
-  const MAX_SPEED = 4.0;
+  const MIN_SPEED = 0.2, MAX_SPEED = 4.0;
+  const RULER_H = 26;
 
   let usingDemo = true;
   let demoDuration = 4.0;
@@ -374,177 +386,192 @@
   let frameHistory = [];
 
   const presets = {
-    normal:  [1.0, 1.0, 1.0, 1.0, 1.0],
-    montage: [2.8, 0.5, 0.4, 2.5, 1.0],
-    bullet:  [1.8, 1.2, 0.25, 1.2, 1.8],
-    hero:    [0.5, 0.35, 2.6, 0.4, 0.6],
-    flash:   [3.6, 2.2, 0.8, 0.6, 1.0],
-    slow:    [0.4, 0.4, 0.4, 0.4, 0.4]
+    normal:  [[0, 1.0], [1, 1.0]],
+    montage: [[0, 2.6], [0.25, 0.45], [0.55, 0.4], [0.82, 2.8], [1, 1.0]],
+    bullet:  [[0, 1.8], [0.35, 1.2], [0.55, 0.25], [0.75, 1.3], [1, 1.8]],
+    hero:    [[0, 0.5], [0.3, 0.35], [0.6, 2.7], [0.85, 0.45], [1, 0.6]],
+    flash:   [[0, 3.6], [0.25, 2.2], [0.55, 0.8], [1, 1.0]],
+    slow:    [[0, 0.4], [1, 0.4]]
   };
-  let points = [...presets.normal];
-  let dragIndex = -1;
+
+  // Punkty kluczowe: [posNorm (0..1), speed (0.2..4.0)]
+  let keyframes = presets.normal.map(p => [...p]);
+  let selectedKf = 0;
+  let dragMode = null; // 'scrub' | 'kf'
+  let dragKfIdx = -1;
+
+  function sortKeyframes() {
+    const active = keyframes[selectedKf];
+    keyframes.sort((a, b) => a[0] - b[0]);
+    if (active) selectedKf = Math.max(0, keyframes.indexOf(active));
+    syncInspector();
+  }
+
+  function syncInspector() {
+    const kf = keyframes[selectedKf] || [0, 1];
+    selKfIdxEl.textContent = String(selectedKf + 1);
+    selKfTimeEl.textContent = Math.round(kf[0] * 100) + '%';
+    selKfSpeedEl.textContent = kf[1].toFixed(2) + 'x';
+    kfSpeedSlider.value = kf[1].toFixed(2);
+  }
+
+  function sampleSpeed(tNorm) {
+    const t = Math.max(0, Math.min(1, tNorm));
+    if (keyframes.length === 1) return keyframes[0][1];
+    if (t <= keyframes[0][0]) return keyframes[0][1];
+    if (t >= keyframes[keyframes.length - 1][0]) return keyframes[keyframes.length - 1][1];
+    for (let i = 0; i < keyframes.length - 1; i++) {
+      const [t0, s0] = keyframes[i];
+      const [t1, s1] = keyframes[i + 1];
+      if (t >= t0 && t <= t1) {
+        const f = (t1 - t0) > 0.0001 ? (t - t0) / (t1 - t0) : 0;
+        return s0 + (s1 - s0) * f;
+      }
+    }
+    return 1.0;
+  }
+
+  function speedColor(s) {
+    if (s < 0.92) return '#34d399';
+    if (s > 1.15) return '#fb923c';
+    return '#38bdf8';
+  }
+
+  function speedToY(speed) {
+    const top = RULER_H + 10;
+    const bot = tlCanvas.height - 10;
+    const n = (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED);
+    return bot - n * (bot - top);
+  }
+
+  function yToSpeed(y) {
+    const top = RULER_H + 10;
+    const bot = tlCanvas.height - 10;
+    const n = 1 - Math.max(0, Math.min(1, (y - top) / (bot - top)));
+    return Math.round((MIN_SPEED + n * (MAX_SPEED - MIN_SPEED)) * 20) / 20;
+  }
+
+  function getDuration() { return usingDemo ? demoDuration : (video.duration || 1); }
+  function getCurrentTime() { return usingDemo ? demoTime : (video.currentTime || 0); }
 
   function setCanvasSize() {
     let w = 720, h = 1280;
     if (selectedRatio === '9:16') { w = 720; h = 1280; }
     else if (selectedRatio === '1:1') { w = 900; h = 900; }
     else if (selectedRatio === '16:9') { w = 1280; h = 720; }
-    else {
-      if (!usingDemo && video.videoWidth && video.videoHeight) {
-        const aspect = video.videoWidth / video.videoHeight;
-        if (aspect >= 1) {
-          w = Math.min(1280, video.videoWidth);
-          h = Math.round(w / aspect);
-        } else {
-          h = Math.min(1280, video.videoHeight);
-          w = Math.round(h * aspect);
-        }
-      } else {
-        w = 720; h = 1280;
-      }
+    else if (!usingDemo && video.videoWidth && video.videoHeight) {
+      const aspect = video.videoWidth / video.videoHeight;
+      if (aspect >= 1) { w = Math.min(1280, video.videoWidth); h = Math.round(w / aspect); }
+      else { h = Math.min(1280, video.videoHeight); w = Math.round(h * aspect); }
     }
     preview.width = w;
     preview.height = h;
     frameHistory = [];
   }
 
-  function getDuration() {
-    return usingDemo ? demoDuration : (video.duration || 1);
-  }
+  function drawTimeline(normT) {
+    const w = tlCanvas.width;
+    const h = tlCanvas.height;
+    tCtx.clearRect(0, 0, w, h);
 
-  function getCurrentTime() {
-    return usingDemo ? demoTime : (video.currentTime || 0);
-  }
+    // Pasek linijki (scrub)
+    tCtx.fillStyle = '#121822';
+    tCtx.fillRect(0, 0, w, RULER_H);
+    tCtx.strokeStyle = '#253042';
+    tCtx.beginPath(); tCtx.moveTo(0, RULER_H); tCtx.lineTo(w, RULER_H); tCtx.stroke();
 
-  function sampleSpeed(normT) {
-    const clamped = Math.max(0, Math.min(1, normT));
-    const segs = points.length - 1;
-    const pos = clamped * segs;
-    const idx = Math.min(segs - 1, Math.floor(pos));
-    const frac = pos - idx;
-    const s = points[idx] + (points[idx + 1] - points[idx]) * frac;
-    return Math.max(MIN_SPEED, Math.min(MAX_SPEED, s));
-  }
+    // Segmenty kolorowe pokazujące przyspieszenia i spowolnienia
+    const segSteps = 80;
+    for (let i = 0; i < segSteps; i++) {
+      const t0 = i / segSteps;
+      const t1 = (i + 1) / segSteps;
+      const sMid = sampleSpeed((t0 + t1) / 2);
+      tCtx.fillStyle = speedColor(sMid);
+      tCtx.globalAlpha = 0.22;
+      tCtx.fillRect(t0 * w, RULER_H, (t1 - t0) * w + 0.5, h - RULER_H);
+    }
+    tCtx.globalAlpha = 1;
 
-  function speedToY(speed) {
-    const h = curveCanvas.height - 20;
-    const n = (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED);
-    return 10 + (1 - n) * h;
-  }
+    // Linia bazowa 1.0x
+    const y1x = speedToY(1.0);
+    tCtx.strokeStyle = 'rgba(255,255,255,0.18)';
+    tCtx.setLineDash([4, 4]);
+    tCtx.beginPath(); tCtx.moveTo(0, y1x); tCtx.lineTo(w, y1x); tCtx.stroke();
+    tCtx.setLineDash([]);
 
-  function yToSpeed(y) {
-    const h = curveCanvas.height - 20;
-    const n = 1 - Math.max(0, Math.min(1, (y - 10) / h));
-    return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
-  }
+    // Krzywa prędkości na osi czasu
+    tCtx.beginPath();
+    for (let i = 0; i <= 120; i++) {
+      const tn = i / 120;
+      const x = tn * w;
+      const y = speedToY(sampleSpeed(tn));
+      if (i === 0) tCtx.moveTo(x, y); else tCtx.lineTo(x, y);
+    }
+    tCtx.strokeStyle = '#eef2f6';
+    tCtx.lineWidth = 2;
+    tCtx.stroke();
 
-  function drawCurve(normT = 0) {
-    const w = curveCanvas.width;
-    const h = curveCanvas.height;
-    cCtx.clearRect(0, 0, w, h);
+    // Punkty kluczowe (jak cięcia/klatki w Premiere)
+    keyframes.forEach(([tn, sp], idx) => {
+      const x = tn * w;
+      const y = speedToY(sp);
+      tCtx.strokeStyle = 'rgba(255,255,255,0.22)';
+      tCtx.beginPath(); tCtx.moveTo(x, RULER_H); tCtx.lineTo(x, h); tCtx.stroke();
 
-    // Siatka
-    cCtx.strokeStyle = 'rgba(255,255,255,0.08)';
-    cCtx.lineWidth = 1;
-    [0.5, 1.0, 2.0, 3.0].forEach(val => {
-      const y = speedToY(val);
-      cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(w, y); cCtx.stroke();
-      cCtx.fillStyle = '#6f7c8f';
-      cCtx.font = '10px sans-serif';
-      cCtx.fillText(val.toFixed(1) + 'x', 4, y - 3);
+      tCtx.beginPath();
+      tCtx.arc(x, y, idx === selectedKf ? 8 : 6, 0, Math.PI * 2);
+      tCtx.fillStyle = speedColor(sp);
+      tCtx.fill();
+      tCtx.lineWidth = idx === selectedKf ? 3 : 1.5;
+      tCtx.strokeStyle = idx === selectedKf ? '#ffffff' : '#07090d';
+      tCtx.stroke();
+
+      tCtx.fillStyle = '#cbd5e1';
+      tCtx.font = '10px sans-serif';
+      tCtx.fillText(sp.toFixed(1) + 'x', Math.min(w - 28, Math.max(4, x + 6)), Math.max(RULER_H + 12, y - 6));
     });
-
-    // Krzywa
-    cCtx.beginPath();
-    points.forEach((p, i) => {
-      const x = (i / (points.length - 1)) * (w - 20) + 10;
-      const y = speedToY(p);
-      if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
-    });
-    cCtx.strokeStyle = '#38bdf8';
-    cCtx.lineWidth = 2.5;
-    cCtx.stroke();
 
     // Playhead
-    const px = normT * (w - 20) + 10;
-    cCtx.strokeStyle = 'rgba(255,255,255,0.35)';
-    cCtx.lineWidth = 1.5;
-    cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
-
-    // Punkty
-    points.forEach((p, i) => {
-      const x = (i / (points.length - 1)) * (w - 20) + 10;
-      const y = speedToY(p);
-      cCtx.beginPath();
-      cCtx.arc(x, y, 7, 0, Math.PI * 2);
-      cCtx.fillStyle = i === dragIndex ? '#818cf8' : '#38bdf8';
-      cCtx.fill();
-      cCtx.strokeStyle = '#0b0e13';
-      cCtx.lineWidth = 2;
-      cCtx.stroke();
-    });
+    const px = normT * w;
+    tCtx.strokeStyle = '#f43f5e';
+    tCtx.lineWidth = 2;
+    tCtx.beginPath(); tCtx.moveTo(px, 0); tCtx.lineTo(px, h); tCtx.stroke();
   }
 
   function drawCover(ctx, src, sw, sh, dw, dh) {
-    const srcRatio = sw / sh;
-    const dstRatio = dw / dh;
+    const srcRatio = sw / sh, dstRatio = dw / dh;
     let rw = dw, rh = dh, ox = 0, oy = 0;
-    if (srcRatio > dstRatio) {
-      rw = dh * srcRatio;
-      ox = (dw - rw) / 2;
-    } else {
-      rh = dw / srcRatio;
-      oy = (dh - rh) / 2;
-    }
+    if (srcRatio > dstRatio) { rw = dh * srcRatio; ox = (dw - rw) / 2; }
+    else { rh = dw / srcRatio; oy = (dh - rh) / 2; }
     ctx.drawImage(src, ox, oy, rw, rh);
   }
 
   function renderDemoFrame(ctx, w, h, t) {
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#0f172a');
-    grad.addColorStop(1, '#1e293b');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+    grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#1e293b');
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
-    // Siatka tła
-    ctx.strokeStyle = 'rgba(56,189,248,0.12)';
-    ctx.lineWidth = 2;
-    const step = Math.min(w, h) / 10;
-    for (let x = 0; x < w; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 0; y < h; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
-
-    // Poruszający się obiekt
     const norm = (t % demoDuration) / demoDuration;
     const angle = norm * Math.PI * 2;
     const cx = w / 2 + Math.sin(angle * 2) * (w * 0.28);
     const cy = h / 2 + Math.cos(angle) * (h * 0.30);
     const r = Math.min(w, h) * 0.08;
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8'; ctx.fill();
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#fff';
     ctx.font = `bold ${Math.round(Math.min(w, h) * 0.05)}px sans-serif`;
     ctx.textAlign = 'center';
     ctx.fillText('RAMP STUDIO DEMO', w / 2, h * 0.14);
   }
 
-  function captureFrameToBuffer() {
+  function captureFrame() {
     const off = document.createElement('canvas');
-    off.width = preview.width;
-    off.height = preview.height;
+    off.width = preview.width; off.height = preview.height;
     const oCtx = off.getContext('2d');
-    if (usingDemo) {
-      renderDemoFrame(oCtx, off.width, off.height, demoTime);
-    } else if (video.readyState >= 2) {
-      drawCover(oCtx, video, video.videoWidth, video.videoHeight, off.width, off.height);
-    }
+    if (usingDemo) renderDemoFrame(oCtx, off.width, off.height, demoTime);
+    else if (video.readyState >= 2) drawCover(oCtx, video, video.videoWidth, video.videoHeight, off.width, off.height);
     return off;
   }
 
@@ -553,29 +580,23 @@
     const t = getCurrentTime();
     const normT = dur > 0 ? t / dur : 0;
     const speed = sampleSpeed(normT);
-
     if (!usingDemo) video.playbackRate = speed;
 
-    const current = captureFrameToBuffer();
+    const current = captureFrame();
     const samples = parseInt(blurSamples.value, 10);
     const amount = parseInt(blurAmt.value, 10) / 100;
 
     frameHistory.push(current);
-    while (frameHistory.length > Math.max(1, samples)) {
-      frameHistory.shift();
-    }
+    while (frameHistory.length > Math.max(1, samples)) frameHistory.shift();
 
     pCtx.clearRect(0, 0, preview.width, preview.height);
     if (amount <= 0 || frameHistory.length <= 1) {
       pCtx.drawImage(current, 0, 0);
     } else {
-      // Podstawa
       pCtx.globalAlpha = 1;
       pCtx.drawImage(frameHistory[frameHistory.length - 1], 0, 0);
-      // Mieszanie poprzednich klatek
       for (let i = 0; i < frameHistory.length - 1; i++) {
-        const w = ((i + 1) / frameHistory.length) * amount * 0.65;
-        pCtx.globalAlpha = w;
+        pCtx.globalAlpha = ((i + 1) / frameHistory.length) * amount * 0.65;
         pCtx.drawImage(frameHistory[i], 0, 0);
       }
       pCtx.globalAlpha = 1;
@@ -583,10 +604,8 @@
 
     curTimeEl.textContent = t.toFixed(2) + 's';
     durTimeEl.textContent = dur.toFixed(2) + 's';
-    seekBar.value = Math.round(normT * 1000);
-    curveValEl.textContent = speed.toFixed(2) + 'x';
     hudBadge.textContent = `${speed.toFixed(2)}x • ${preview.width}×${preview.height}`;
-    drawCurve(normT);
+    drawTimeline(normT);
   }
 
   function loop(ts) {
@@ -596,15 +615,10 @@
 
     if (isPlaying) {
       if (usingDemo) {
-        const speed = sampleSpeed(demoTime / demoDuration);
-        demoTime += dt * speed;
-        if (demoTime >= demoDuration) {
-          demoTime = 0;
-          if (isExporting) stopExport();
-        }
+        demoTime += dt * sampleSpeed(demoTime / demoDuration);
+        if (demoTime >= demoDuration) { demoTime = 0; if (isExporting) stopExport(); }
       } else if (video.ended) {
-        isPlaying = false;
-        playBtn.textContent = 'Play';
+        isPlaying = false; playBtn.textContent = 'Play';
         if (isExporting) stopExport();
       }
     }
@@ -612,45 +626,104 @@
     requestAnimationFrame(loop);
   }
 
-  // Obsługa krzywej
-  function getPointerIndex(e) {
-    const rect = curveCanvas.getBoundingClientRect();
-    const x = ((e.clientX ?? e.touches[0].clientX) - rect.left) * (curveCanvas.width / rect.width);
-    let best = 0, bestDist = Infinity;
-    points.forEach((_, i) => {
-      const px = (i / (points.length - 1)) * (curveCanvas.width - 20) + 10;
-      const d = Math.abs(x - px);
-      if (d < bestDist) { bestDist = d; best = i; }
+  // Interakcja z osią czasu
+  function canvasCoords(e) {
+    const rect = tlCanvas.getBoundingClientRect();
+    const clientX = e.clientX ?? e.touches[0].clientX;
+    const clientY = e.clientY ?? e.touches[0].clientY;
+    return {
+      x: (clientX - rect.left) * (tlCanvas.width / rect.width),
+      y: (clientY - rect.top) * (tlCanvas.height / rect.height)
+    };
+  }
+
+  tlCanvas.addEventListener('pointerdown', (e) => {
+    const { x, y } = canvasCoords(e);
+    tlCanvas.setPointerCapture(e.pointerId);
+
+    // Szukaj najbliższego punktu kluczowego
+    let hit = -1, bestDist = 26;
+    keyframes.forEach(([tn, sp], i) => {
+      const kx = tn * tlCanvas.width;
+      const ky = speedToY(sp);
+      const d = Math.hypot(x - kx, y - ky);
+      if (d < bestDist) { bestDist = d; hit = i; }
     });
-    return best;
-  }
 
-  function movePoint(e) {
-    if (dragIndex === -1) return;
-    const rect = curveCanvas.getBoundingClientRect();
-    const y = ((e.clientY ?? e.touches[0].clientY) - rect.top) * (curveCanvas.height / rect.height);
-    points[dragIndex] = yToSpeed(y);
-    drawCurve(getCurrentTime() / getDuration());
-  }
-
-  curveCanvas.addEventListener('pointerdown', (e) => {
-    dragIndex = getPointerIndex(e);
-    curveCanvas.setPointerCapture(e.pointerId);
-    movePoint(e);
+    if (hit !== -1 && y > RULER_H - 4) {
+      dragMode = 'kf';
+      dragKfIdx = hit;
+      selectedKf = hit;
+      syncInspector();
+    } else {
+      dragMode = 'scrub';
+      const norm = Math.max(0, Math.min(1, x / tlCanvas.width));
+      if (usingDemo) demoTime = norm * demoDuration;
+      else if (video.duration) video.currentTime = norm * video.duration;
+    }
   });
-  curveCanvas.addEventListener('pointermove', movePoint);
-  curveCanvas.addEventListener('pointerup', () => { dragIndex = -1; });
 
-  // Presety
+  tlCanvas.addEventListener('pointermove', (e) => {
+    if (!dragMode) return;
+    const { x, y } = canvasCoords(e);
+    const norm = Math.max(0, Math.min(1, x / tlCanvas.width));
+    if (dragMode === 'scrub') {
+      if (usingDemo) demoTime = norm * demoDuration;
+      else if (video.duration) video.currentTime = norm * video.duration;
+    } else if (dragMode === 'kf' && dragKfIdx !== -1) {
+      keyframes[dragKfIdx][0] = norm;
+      keyframes[dragKfIdx][1] = yToSpeed(y);
+      syncInspector();
+    }
+  });
+
+  tlCanvas.addEventListener('pointerup', () => {
+    if (dragMode === 'kf') sortKeyframes();
+    dragMode = null; dragKfIdx = -1;
+  });
+
+  addKfBtn.addEventListener('click', () => {
+    const norm = getCurrentTime() / getDuration();
+    keyframes.push([norm, sampleSpeed(norm)]);
+    sortKeyframes();
+    selectedKf = keyframes.findIndex(k => Math.abs(k[0] - norm) < 0.001);
+    syncInspector();
+    statusText.textContent = 'Dodano punkt prędkości na osi czasu.';
+  });
+
+  delKfBtn.addEventListener('click', () => {
+    if (keyframes.length <= 2) {
+      statusText.textContent = 'Zostaw minimum 2 punkty na osi czasu.';
+      return;
+    }
+    keyframes.splice(selectedKf, 1);
+    selectedKf = Math.max(0, selectedKf - 1);
+    sortKeyframes();
+  });
+
+  resetKfBtn.addEventListener('click', () => {
+    keyframes = presets.normal.map(p => [...p]);
+    selectedKf = 0;
+    syncInspector();
+  });
+
+  kfSpeedSlider.addEventListener('input', () => {
+    if (keyframes[selectedKf]) {
+      keyframes[selectedKf][1] = parseFloat(kfSpeedSlider.value);
+      syncInspector();
+    }
+  });
+
   document.getElementById('presetGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-preset]');
     if (!btn) return;
     document.querySelectorAll('#presetGroup button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    points = [...presets[btn.dataset.preset]];
+    keyframes = presets[btn.dataset.preset].map(p => [...p]);
+    selectedKf = 0;
+    syncInspector();
   });
 
-  // Proporcje
   document.getElementById('ratioGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-ratio]');
     if (!btn) return;
@@ -660,97 +733,58 @@
     setCanvasSize();
   });
 
-  // Suwaki blur
   blurAmt.addEventListener('input', () => blurAmtLabel.textContent = blurAmt.value + '%');
   blurSamples.addEventListener('input', () => blurSamplesLabel.textContent = blurSamples.value);
 
-  // Play / Pause
   playBtn.addEventListener('click', () => {
     isPlaying = !isPlaying;
     playBtn.textContent = isPlaying ? 'Pause' : 'Play';
-    if (!usingDemo) {
-      if (isPlaying) video.play().catch(() => {});
-      else video.pause();
-    }
+    if (!usingDemo) { if (isPlaying) video.play().catch(() => {}); else video.pause(); }
   });
 
-  // Demo
   demoBtn.addEventListener('click', () => {
-    usingDemo = true;
-    video.pause();
-    demoTime = 0;
-    setCanvasSize();
-    statusText.textContent = 'Tryb Demo aktywny.';
+    usingDemo = true; video.pause(); demoTime = 0; setCanvasSize();
   });
 
-  // Seek
-  seekBar.addEventListener('input', () => {
-    const norm = parseInt(seekBar.value, 10) / 1000;
-    if (usingDemo) demoTime = norm * demoDuration;
-    else if (video.duration) video.currentTime = norm * video.duration;
-  });
-
-  // Wgrywanie wideo
   fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    video.src = url;
+    video.src = URL.createObjectURL(file);
     video.onloadedmetadata = () => {
-      usingDemo = false;
-      video.currentTime = 0;
-      setCanvasSize();
+      usingDemo = false; video.currentTime = 0; setCanvasSize();
       statusText.textContent = `Załadowano: ${file.name} (${video.videoWidth}×${video.videoHeight})`;
     };
   });
 
-  // Eksport WebM
-  let recorder = null;
-  let chunks = [];
-
+  let recorder = null, chunks = [];
   function stopExport() {
     if (recorder && recorder.state !== 'inactive') recorder.stop();
-    isExporting = false;
-    exportBtn.disabled = false;
-    exportBtn.textContent = 'Eksport WebM';
+    isExporting = false; exportBtn.disabled = false; exportBtn.textContent = 'Eksport WebM';
   }
 
   exportBtn.addEventListener('click', () => {
     if (typeof MediaRecorder === 'undefined') {
-      statusText.textContent = 'Twoja przeglądarka nie obsługuje MediaRecorder.';
-      return;
+      statusText.textContent = 'Brak obsługi MediaRecorder w tej przeglądarce.'; return;
     }
     chunks = [];
     const stream = preview.captureStream(30);
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-      ? 'video/webm;codecs=vp9'
-      : 'video/webm';
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
     recorder = new MediaRecorder(stream, { mimeType: mime });
     recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
     recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: 'video/webm' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'rampstudio-export.webm';
-      a.click();
-      statusText.textContent = 'Gotowe! Pobrano plik rampstudio-export.webm';
+      const url = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'rampstudio-export.webm'; a.click();
+      statusText.textContent = 'Pobrano rampstudio-export.webm';
     };
-
-    if (usingDemo) demoTime = 0;
-    else video.currentTime = 0;
-
-    isExporting = true;
-    isPlaying = true;
-    playBtn.textContent = 'Pause';
-    exportBtn.disabled = true;
-    exportBtn.textContent = 'Nagrywanie...';
-    statusText.textContent = 'Eksportowanie w trakcie — poczekaj do końca klipu.';
+    if (usingDemo) demoTime = 0; else video.currentTime = 0;
+    isExporting = true; isPlaying = true; playBtn.textContent = 'Pause';
+    exportBtn.disabled = true; exportBtn.textContent = 'Nagrywanie...';
     recorder.start();
     if (!usingDemo) video.play().catch(() => {});
   });
 
   setCanvasSize();
+  syncInspector();
   requestAnimationFrame(loop);
 })();
 </script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RampStudio — Mobile Timeline & Speed Ramp</title>
+  <title>RampStudio — DJI Style Speed Ramp</title>
   <style>
     :root {
       --bg: #0b0d11;
@@ -14,6 +14,7 @@
       --muted: #9aa7bd;
       --accent: #38bdf8;
       --accent-2: #818cf8;
+      --curve: #ef4444;
       --marker: #ef4444;
       --ok: #34d399;
     }
@@ -65,7 +66,7 @@
     }
     button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #071019; border: none; }
     button.mark-btn { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.65); color: #fecaca; }
-    button.active { border-color: var(--accent); background: rgba(56,189,248,.16); color: var(--accent); }
+    button.active { border-color: var(--curve); background: rgba(239,68,68,.18); color: #fecaca; }
     button:disabled { opacity: .45; cursor: not-allowed; }
 
     .app {
@@ -154,7 +155,7 @@
     }
     .marker-chip.selected { border-color: #fff; background: rgba(239,68,68,.35); }
 
-    /* 3. DÓŁ: Sterowniki (Speed Ramp + Motion Blur) */
+    /* 3. DÓŁ: Sterowniki (Speed Ramp w stylu DJI Studio + Motion Blur) */
     .controls-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -169,13 +170,23 @@
       font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted);
       margin-bottom: 6px;
     }
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
     @media (max-width: 440px) { .presets { grid-template-columns: repeat(3, 1fr); } }
     .presets button { padding: 7px 6px; }
 
+    .curve-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .curve-tools button { padding: 5px 9px; font-size: 11px; }
+    .curve-hint { font-size: 11px; color: var(--muted); margin-left: auto; }
+
     canvas#curveCanvas {
       width: 100%;
-      height: 140px;
+      height: 165px;
       border-radius: 10px;
       background: #0a0e16;
       border: 1px solid #222b3d;
@@ -235,8 +246,8 @@
   <section class="controls-card">
     <div>
       <div class="section-title">
-        <span>Speed Ramp</span>
-        <strong id="speedLabel" style="color:var(--accent)">1.00x</strong>
+        <span>Speed Ramp (DJI Style)</span>
+        <strong id="speedLabel" style="color:var(--curve)">1.00x</strong>
       </div>
       <div class="presets" id="presetGroup">
         <button data-preset="normal" class="active">Normalny</button>
@@ -247,7 +258,12 @@
         <button data-preset="flashIn">Flash In</button>
         <button data-preset="flashOut">Flash Out</button>
       </div>
-      <canvas id="curveCanvas" width="640" height="140"></canvas>
+      <div class="curve-tools">
+        <button id="addPtBtn">+ Punkt na krzywej</button>
+        <button id="delPtBtn">Usuń punkt</button>
+        <span class="curve-hint">Przeciągaj punkty <strong>lewo/prawo i góra/dół</strong></span>
+      </div>
+      <canvas id="curveCanvas" width="640" height="165"></canvas>
     </div>
 
     <div>
@@ -284,6 +300,8 @@
   const delMarkBtn = document.getElementById('delMarkBtn');
   const demoBtn = document.getElementById('demoBtn');
   const exportBtn = document.getElementById('exportBtn');
+  const addPtBtn = document.getElementById('addPtBtn');
+  const delPtBtn = document.getElementById('delPtBtn');
   const markerList = document.getElementById('markerList');
   const curTimeEl = document.getElementById('curTime');
   const durTimeEl = document.getElementById('durTime');
@@ -296,17 +314,21 @@
   const blurSamplesLabel = document.getElementById('blurSamplesLabel');
 
   const MIN_SPEED = 0.2, MAX_SPEED = 4.0;
+  const PAD_X = 16, PAD_Y = 16;
+
+  // Punkty w 2D: { t: 0..1 (czas), s: 0.2..4.0 (prędkość) }
   const presets = {
-    normal:   [1.0, 1.0, 1.0, 1.0, 1.0],
-    montage:  [2.8, 0.5, 0.4, 2.6, 1.0],
-    hero:     [0.5, 0.35, 2.7, 0.45, 0.6],
-    bullet:   [1.8, 1.2, 0.25, 1.2, 1.8],
-    jump:     [0.8, 3.6, 0.6, 3.2, 1.0],
-    flashIn:  [3.8, 2.4, 1.0, 0.7, 1.0],
-    flashOut: [1.0, 0.7, 1.0, 2.6, 3.8]
+    normal:   [{t:0,s:1.0}, {t:0.25,s:1.0}, {t:0.5,s:1.0}, {t:0.75,s:1.0}, {t:1,s:1.0}],
+    montage:  [{t:0,s:2.8}, {t:0.25,s:0.5}, {t:0.5,s:0.4}, {t:0.75,s:2.6}, {t:1,s:1.0}],
+    hero:     [{t:0,s:0.5}, {t:0.25,s:0.35}, {t:0.55,s:2.7}, {t:0.8,s:0.45}, {t:1,s:0.6}],
+    bullet:   [{t:0,s:1.8}, {t:0.3,s:1.2}, {t:0.5,s:0.25}, {t:0.7,s:1.2}, {t:1,s:1.8}],
+    jump:     [{t:0,s:0.8}, {t:0.25,s:3.6}, {t:0.5,s:0.6}, {t:0.75,s:3.2}, {t:1,s:1.0}],
+    flashIn:  [{t:0,s:3.8}, {t:0.2,s:2.4}, {t:0.5,s:1.0}, {t:0.75,s:0.7}, {t:1,s:1.0}],
+    flashOut: [{t:0,s:1.0}, {t:0.25,s:0.7}, {t:0.55,s:1.0}, {t:0.8,s:2.6}, {t:1,s:3.8}]
   };
 
-  let points = [...presets.normal];
+  let points = presets.normal.map(p => ({ ...p }));
+  let selectedPtIdx = -1;
   let markers = []; // { t: 0..1, speed: number }
   let selectedMarker = -1;
 
@@ -346,23 +368,42 @@
     frameHistory = [];
   }
 
+  // Gładka interpolacja kosinusowa (ease in-out jak w DJI Studio)
   function sampleSpeed(normT) {
     const t = Math.max(0, Math.min(1, normT));
-    const segs = points.length - 1;
-    const pos = t * segs;
-    const idx = Math.min(segs - 1, Math.floor(pos));
-    const frac = pos - idx;
-    let s = points[idx] + (points[idx + 1] - points[idx]) * frac;
+    if (points.length === 0) return 1.0;
+    if (t <= points[0].t) return points[0].s;
+    if (t >= points[points.length - 1].t) return points[points.length - 1].s;
 
-    // Delikatny wpływ najbliższego markera (jeśli użytkownik ustawił przy nim prędkość)
-    for (const m of markers) {
-      const dist = Math.abs(m.t - t);
-      if (dist < 0.08) {
-        const w = 1 - dist / 0.08;
-        s = s * (1 - w * 0.65) + m.speed * (w * 0.65);
+    let s = 1.0;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      if (t >= p0.t && t <= p1.t) {
+        const span = Math.max(0.0001, p1.t - p0.t);
+        const f = (t - p0.t) / span;
+        const smooth = (1 - Math.cos(f * Math.PI)) / 2;
+        s = p0.s + (p1.s - p0.s) * smooth;
+        break;
       }
     }
     return Math.max(MIN_SPEED, Math.min(MAX_SPEED, s));
+  }
+
+  function tToX(t) {
+    return PAD_X + t * (curveCanvas.width - PAD_X * 2);
+  }
+  function xToT(x) {
+    return Math.max(0, Math.min(1, (x - PAD_X) / (curveCanvas.width - PAD_X * 2)));
+  }
+  function speedToY(sp) {
+    const h = curveCanvas.height - PAD_Y * 2;
+    return PAD_Y + (1 - (sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * h;
+  }
+  function yToSpeed(y) {
+    const h = curveCanvas.height - PAD_Y * 2;
+    const n = 1 - Math.max(0, Math.min(1, (y - PAD_Y) / h));
+    return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
   }
 
   function renderMarkersChips() {
@@ -381,27 +422,29 @@
     });
   }
 
-  function speedToY(sp) {
-    const h = curveCanvas.height - 20;
-    return 10 + (1 - (sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * h;
-  }
-  function yToSpeed(y) {
-    const h = curveCanvas.height - 20;
-    const n = 1 - Math.max(0, Math.min(1, (y - 10) / h));
-    return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
-  }
-
   function drawTimeline(normT) {
     const w = tlCanvas.width, h = tlCanvas.height;
     tCtx.clearRect(0, 0, w, h);
 
-    // Pasek klipu (jak na osi czasu)
     tCtx.fillStyle = '#182235';
     tCtx.fillRect(12, 26, w - 24, 44);
     tCtx.strokeStyle = '#334155';
     tCtx.strokeRect(12, 26, w - 24, 44);
 
-    // Markery (czerwone znaczniki na linii czasu)
+    // Subtelny podgląd kształtu krzywej bezpośrednio na pasku czasu
+    tCtx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const tn = i / 80;
+      const sp = sampleSpeed(tn);
+      const x = 12 + tn * (w - 24);
+      const y = 68 - ((sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 38;
+      i === 0 ? tCtx.moveTo(x, y) : tCtx.lineTo(x, y);
+    }
+    tCtx.strokeStyle = 'rgba(239, 68, 68, 0.5)';
+    tCtx.lineWidth = 2;
+    tCtx.stroke();
+
+    // Markery na osi czasu
     markers.forEach((m, i) => {
       const x = 12 + m.t * (w - 24);
       tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ef4444';
@@ -428,41 +471,69 @@
     const w = curveCanvas.width, h = curveCanvas.height;
     cCtx.clearRect(0, 0, w, h);
 
-    cCtx.strokeStyle = 'rgba(255,255,255,.08)';
-    [0.5, 1, 2, 3].forEach(v => {
+    // Siatka prędkości
+    cCtx.font = '11px sans-serif';
+    cCtx.fillStyle = 'rgba(154,167,189,0.65)';
+    [0.5, 1.0, 2.0, 3.0, 4.0].forEach(v => {
       const y = speedToY(v);
-      cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(w, y); cCtx.stroke();
+      cCtx.strokeStyle = v === 1.0 ? 'rgba(255,255,255,.22)' : 'rgba(255,255,255,.07)';
+      cCtx.lineWidth = v === 1.0 ? 1.5 : 1;
+      cCtx.beginPath(); cCtx.moveTo(PAD_X, y); cCtx.lineTo(w - PAD_X, y); cCtx.stroke();
+      cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 3);
     });
 
-    // Piony markerów również na krzywej
+    // Markery jako pionowe przerywane linie
     markers.forEach((m) => {
-      const mx = m.t * (w - 20) + 10;
-      cCtx.strokeStyle = 'rgba(239,68,68,.55)';
-      cCtx.setLineDash([4, 3]);
+      const mx = tToX(m.t);
+      cCtx.strokeStyle = 'rgba(239,68,68,.35)';
+      cCtx.setLineDash([4, 4]);
       cCtx.beginPath(); cCtx.moveTo(mx, 0); cCtx.lineTo(mx, h); cCtx.stroke();
       cCtx.setLineDash([]);
     });
 
+    // Wypełnienie pod czerwoną krzywą (styl DJI Studio)
+    const yBase = speedToY(1.0);
     cCtx.beginPath();
-    points.forEach((p, i) => {
-      const x = (i / (points.length - 1)) * (w - 20) + 10;
-      const y = speedToY(p);
+    cCtx.moveTo(tToX(0), yBase);
+    for (let i = 0; i <= 140; i++) {
+      const tn = i / 140;
+      cCtx.lineTo(tToX(tn), speedToY(sampleSpeed(tn)));
+    }
+    cCtx.lineTo(tToX(1), yBase);
+    cCtx.closePath();
+    cCtx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+    cCtx.fill();
+
+    // Gładka czerwona krzywa
+    cCtx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const tn = i / 140;
+      const x = tToX(tn);
+      const y = speedToY(sampleSpeed(tn));
       i === 0 ? cCtx.moveTo(x, y) : cCtx.lineTo(x, y);
-    });
-    cCtx.strokeStyle = '#38bdf8';
-    cCtx.lineWidth = 2.5;
+    }
+    cCtx.strokeStyle = '#ef4444';
+    cCtx.lineWidth = 3;
     cCtx.stroke();
 
-    const px = normT * (w - 20) + 10;
-    cCtx.strokeStyle = 'rgba(255,255,255,.4)';
+    // Playhead
+    const px = tToX(normT);
+    cCtx.strokeStyle = 'rgba(56,189,248,.85)';
+    cCtx.lineWidth = 1.5;
     cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
 
+    // Punkty do przesuwania w 2D
     points.forEach((p, i) => {
-      const x = (i / (points.length - 1)) * (w - 20) + 10;
-      const y = speedToY(p);
-      cCtx.beginPath(); cCtx.arc(x, y, 7, 0, Math.PI * 2);
-      cCtx.fillStyle = i === dragCurveIdx ? '#818cf8' : '#38bdf8';
+      const x = tToX(p.t);
+      const y = speedToY(p.s);
+      const active = (i === dragCurveIdx || i === selectedPtIdx);
+      cCtx.beginPath();
+      cCtx.arc(x, y, active ? 9 : 7, 0, Math.PI * 2);
+      cCtx.fillStyle = active ? '#ef4444' : '#ffffff';
       cCtx.fill();
+      cCtx.lineWidth = 2.5;
+      cCtx.strokeStyle = active ? '#ffffff' : '#ef4444';
+      cCtx.stroke();
     });
   }
 
@@ -552,7 +623,7 @@
   tlCanvas.addEventListener('pointerdown', (e) => {
     tlCanvas.setPointerCapture(e.pointerId);
     const n = tlPos(e);
-    let hit = -1, best = 0.03;
+    let hit = -1, best = 0.035;
     markers.forEach((m, i) => {
       const d = Math.abs(m.t - n);
       if (d < best) { best = d; hit = i; }
@@ -576,36 +647,80 @@
       renderMarkersChips();
     }
   });
-
   tlCanvas.addEventListener('pointerup', () => { dragMode = null; });
 
-  // Krzywa Speed Ramp
-  curveCanvas.addEventListener('pointerdown', (e) => {
+  // Krzywa Speed Ramp (2D: lewo/prawo = czas, góra/dół = prędkość)
+  function getCurveCoords(e) {
     const r = curveCanvas.getBoundingClientRect();
-    const x = ((e.clientX ?? e.touches[0].clientX) - r.left) * (curveCanvas.width / r.width);
-    let best = 0, bestDist = Infinity;
-    points.forEach((_, i) => {
-      const px = (i / (points.length - 1)) * (curveCanvas.width - 20) + 10;
-      const d = Math.abs(x - px);
-      if (d < bestDist) { bestDist = d; dragCurveIdx = i; }
+    const cx = e.clientX ?? e.touches[0].clientX;
+    const cy = e.clientY ?? e.touches[0].clientY;
+    return {
+      x: (cx - r.left) * (curveCanvas.width / r.width),
+      y: (cy - r.top) * (curveCanvas.height / r.height)
+    };
+  }
+
+  curveCanvas.addEventListener('pointerdown', (e) => {
+    const { x, y } = getCurveCoords(e);
+    let hit = -1, bestDist = 36;
+    points.forEach((p, i) => {
+      const d = Math.hypot(x - tToX(p.t), y - speedToY(p.s));
+      if (d < bestDist) { bestDist = d; hit = i; }
     });
-    curveCanvas.setPointerCapture(e.pointerId);
-    const y = ((e.clientY ?? e.touches[0].clientY) - r.top) * (curveCanvas.height / r.height);
-    points[dragCurveIdx] = yToSpeed(y);
+    if (hit !== -1) {
+      dragCurveIdx = hit;
+      selectedPtIdx = hit;
+      curveCanvas.setPointerCapture(e.pointerId);
+    } else {
+      selectedPtIdx = -1;
+    }
   });
 
   curveCanvas.addEventListener('pointermove', (e) => {
     if (dragCurveIdx === -1) return;
-    const r = curveCanvas.getBoundingClientRect();
-    const y = ((e.clientY ?? e.touches[0].clientY) - r.top) * (curveCanvas.height / r.height);
-    const sp = yToSpeed(y);
-    points[dragCurveIdx] = sp;
-    if (selectedMarker !== -1) {
-      markers[selectedMarker].speed = sp;
-      renderMarkersChips();
+    const { x, y } = getCurveCoords(e);
+    const p = points[dragCurveIdx];
+
+    // Pierwszy i ostatni punkt są przypięte do brzegów (0% i 100%), środkowe chodzą w lewo i prawo!
+    if (dragCurveIdx > 0 && dragCurveIdx < points.length - 1) {
+      const minT = points[dragCurveIdx - 1].t + 0.02;
+      const maxT = points[dragCurveIdx + 1].t - 0.02;
+      p.t = Math.max(minT, Math.min(maxT, xToT(x)));
+    }
+    p.s = yToSpeed(y);
+  });
+
+  curveCanvas.addEventListener('pointerup', () => { dragCurveIdx = -1; });
+
+  // Podwójne kliknięcie dodaje punkt dokładnie tam, gdzie klikniesz
+  curveCanvas.addEventListener('dblclick', (e) => {
+    const { x, y } = getCurveCoords(e);
+    const newT = xToT(x);
+    if (newT <= 0.02 || newT >= 0.98) return;
+    points.push({ t: newT, s: yToSpeed(y) });
+    points.sort((a, b) => a.t - b.t);
+    selectedPtIdx = points.findIndex(pt => Math.abs(pt.t - newT) < 0.001);
+    statusText.textContent = 'Dodano punkt na krzywej.';
+  });
+
+  // Przycisk dodawania punktu w miejscu playheada
+  addPtBtn.addEventListener('click', () => {
+    const norm = Math.max(0.03, Math.min(0.97, getCurrentTime() / getDuration()));
+    points.push({ t: norm, s: sampleSpeed(norm) });
+    points.sort((a, b) => a.t - b.t);
+    selectedPtIdx = points.findIndex(pt => Math.abs(pt.t - norm) < 0.001);
+    statusText.textContent = 'Dodano punkt w miejscu playheada.';
+  });
+
+  delPtBtn.addEventListener('click', () => {
+    if (selectedPtIdx > 0 && selectedPtIdx < points.length - 1 && points.length > 2) {
+      points.splice(selectedPtIdx, 1);
+      selectedPtIdx = -1;
+      statusText.textContent = 'Usunięto punkt z krzywej.';
+    } else {
+      statusText.textContent = 'Zaznacz środkowy punkt, aby go usunąć.';
     }
   });
-  curveCanvas.addEventListener('pointerup', () => { dragCurveIdx = -1; });
 
   markBtn.addEventListener('click', () => {
     const n = Math.max(0, Math.min(1, getCurrentTime() / getDuration()));
@@ -628,7 +743,8 @@
     if (!btn) return;
     document.querySelectorAll('#presetGroup button').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    points = [...presets[btn.dataset.preset]];
+    points = presets[btn.dataset.preset].map(p => ({ ...p }));
+    selectedPtIdx = -1;
   });
 
   document.getElementById('ratioGroup').addEventListener('click', (e) => {

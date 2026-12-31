@@ -366,6 +366,12 @@
       <span class="time-txt"><span id="curTime">0.00s</span> / <span id="durTime">4.00s</span></span>
     </div>
     <canvas id="timelineCanvas" width="680" height="76"></canvas>
+    <div class="transport">
+      <button type="button" id="cutBtn">✂ Tnij</button>
+      <button type="button" id="rmSegBtn">Usuń fragment</button>
+      <button type="button" id="undoCutBtn">Cofnij</button>
+      <span class="time-txt" id="outTime"></span>
+    </div>
     <div class="marker-list" id="markerList"></div>
   </section>
 
@@ -582,6 +588,18 @@
   let selectedPtIdx = -1;
 
   let markers = [];
+  let cuts = [], removed = [], cutHistory = [];
+  const removedAt = n => removed.find(([a, b]) => n >= a - 0.0005 && n < b - 0.0005);
+  const segmentAt = n => {
+    const e = [0, ...cuts, 1];
+    let i = 0;
+    while (i < e.length - 2 && n >= e[i + 1] - 0.0005) i++;
+    return [e[i], e[i + 1]];
+  };
+  const keptPart = () => 1 - removed.reduce((sum, [a, b]) => sum + b - a, 0);
+  const firstKept = () => { let n = 0, r; while ((r = removedAt(n))) n = r[1]; return n; };
+  const snapshot = () => cutHistory.push({ cuts: [...cuts], removed: [...removed] });
+  function resetCuts() { cuts = []; removed = []; cutHistory = []; }
   let selectedMarker = -1;
 
   let blurMarks = [
@@ -749,6 +767,19 @@
       tCtx.lineWidth = 2;
       tCtx.stroke();
     });
+
+    const X = t => 14 + t * (w - 28);
+    if (cuts.length) {
+      const [a, b] = segmentAt(normT);
+      tCtx.strokeStyle = '#facc15'; tCtx.lineWidth = 3;
+      tCtx.strokeRect(X(a), 18, X(b) - X(a), h - 26);
+    }
+    removed.forEach(([a, b]) => {
+      tCtx.fillStyle = 'rgba(0,0,0,.8)'; tCtx.fillRect(X(a), 18, X(b) - X(a), h - 26);
+    });
+    tCtx.fillStyle = '#facc15';
+    cuts.forEach(c => tCtx.fillRect(X(c) - 2, 12, 4, h - 16));
+    outTime.textContent = removed.length ? `Po cięciu: ${(keptPart() * getDuration()).toFixed(2)}s` : '';
 
     const px = 14 + normT * (w - 28);
     tCtx.strokeStyle = '#38bdf8';
@@ -937,16 +968,49 @@
     drawTimeline(normT); drawBlurTimeline(normT); drawCurve(normT);
   }
 
+  function skipRemoved() {
+    if (!usingDemo && video.seeking) return;
+    const r = removedAt(getCurrentTime() / getDuration());
+    if (!r) return;
+    if (r[1] < 0.999) return seekToNorm(r[1]);
+    if (isExporting) return stopExport();
+    isPlaying = false; playBtn.textContent = 'Play'; video.pause(); seekToNorm(firstKept());
+  }
+
+  document.getElementById('cutBtn').addEventListener('click', () => {
+    const n = getCurrentTime() / getDuration();
+    if ([0, 1, ...cuts].some(c => Math.abs(c - n) < 0.01)) { statusText.textContent = 'Kliknij na osi dalej od krawędzi cięcia.'; return; }
+    snapshot(); cuts.push(n); cuts.sort((a, b) => a - b);
+    statusText.textContent = 'Przecięto. Kliknij kawałek i „Usuń fragment”.';
+  });
+  document.getElementById('rmSegBtn').addEventListener('click', () => {
+    const [a, b] = segmentAt(getCurrentTime() / getDuration());
+    if (!cuts.length) { statusText.textContent = 'Najpierw przetnij nagranie (✂).'; return; }
+    if (removedAt(a)) return;
+    if (keptPart() - (b - a) < 0.01) { statusText.textContent = 'Nie można usunąć całego nagrania.'; return; }
+    snapshot(); removed.push([a, b]);
+    statusText.textContent = 'Usunięto fragment.';
+  });
+  document.getElementById('undoCutBtn').addEventListener('click', () => {
+    const last = cutHistory.pop();
+    if (last) { cuts = last.cuts; removed = last.removed; }
+  });
+
   function loop(ts) {
     const dt = lastTs ? (ts - lastTs) / 1000 : 0;
     lastTs = ts;
     if (isPlaying) {
       if (usingDemo) {
         demoTime += dt * sampleSpeed(demoTime / demoDuration);
-        if (demoTime >= demoDuration) { demoTime = 0; if (isExporting) stopExport(); }
+        if (demoTime >= demoDuration) { demoTime = firstKept() * demoDuration; if (isExporting) stopExport(); }
       } else if (video.ended) {
         isPlaying = false; playBtn.textContent = 'Play'; if (isExporting) stopExport();
       }
+    }
+    if (isPlaying) skipRemoved();
+    if (isExporting && recorder) {
+      if (video.seeking && recorder.state === 'recording') recorder.pause();
+      else if (!video.seeking && recorder.state === 'paused') recorder.resume();
     }
     render();
     requestAnimationFrame(loop);
@@ -1073,7 +1137,7 @@
   });
   demoBtn.addEventListener('click', () => {
     usingDemo = true; isPlaying = false; playBtn.textContent = 'Play';
-    video.pause(); demoTime = 0; markers = []; selectedMarker = -1;
+    video.pause(); demoTime = 0; resetCuts(); markers = []; selectedMarker = -1;
     setCanvasSize(); renderMarkersChips();
   });
   fileInput.addEventListener('change', () => {
@@ -1081,7 +1145,7 @@
     if (!f) return;
     video.onloadedmetadata = () => {
       usingDemo = false; isPlaying = false; playBtn.textContent = 'Play';
-      markers = []; selectedMarker = -1; video.currentTime = 0;
+      resetCuts(); markers = []; selectedMarker = -1; video.currentTime = 0;
       setCanvasSize(); renderMarkersChips(); fileInput.value = '';
       statusText.textContent = `Załadowano: ${f.name}`;
     };
@@ -1112,7 +1176,7 @@
     if (typeof MediaRecorder === 'undefined') { statusText.textContent = 'Brak obsługi eksportu.'; return; }
     exportBtn.disabled = fileInput.disabled = true; exportBtn.textContent = 'Nagrywanie...';
     appEl.style.pointerEvents = 'none';
-    isPlaying = false; frameHistory = []; demoTime = 0;
+    isPlaying = false; frameHistory = []; demoTime = firstKept() * demoDuration;
     try {
       const mime = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
         .find(m => MediaRecorder.isTypeSupported(m));
@@ -1120,7 +1184,8 @@
       const stream = preview.captureStream(30);
       if (!usingDemo) {
         stream.addTrack(audioTrack()); video.muted = false; video.pause();
-        if (video.currentTime > 0) await new Promise(r => { video.addEventListener('seeked', r, { once: true }); video.currentTime = 0; });
+        const start = firstKept() * video.duration;
+        if (Math.abs(video.currentTime - start) > 0.001) await new Promise(r => { video.addEventListener('seeked', r, { once: true }); video.currentTime = start; });
         await video.play();
       }
       chunks = [];

@@ -14,7 +14,7 @@
       --muted: #93a0b2;
       --accent: #38bdf8;
       --accent-2: #818cf8;
-      --mark: #ef4444;
+      --danger: #f87171;
       --ok: #34d399;
     }
 
@@ -76,11 +76,6 @@
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #06101a;
       border: none;
-    }
-    button.mark-btn {
-      border-color: rgba(239, 68, 68, 0.6);
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
     }
     button.active {
       border-color: var(--accent);
@@ -167,40 +162,10 @@
       flex-direction: column;
       gap: 4px;
     }
-    .seek-track {
-      position: relative;
-      display: flex;
-      align-items: center;
-      height: 22px;
-    }
-    .mark-layer {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      pointer-events: none;
-    }
-    .mark-dot {
-      position: absolute;
-      top: 50%;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--mark);
-      border: 1.5px solid #fff;
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-      cursor: pointer;
-      box-shadow: 0 0 6px rgba(239, 68, 68, 0.8);
-    }
     input[type="range"] {
       width: 100%;
       accent-color: var(--accent);
       cursor: pointer;
-      position: relative;
-      z-index: 1;
-      margin: 0;
     }
     .time-row {
       display: flex;
@@ -208,23 +173,6 @@
       font-size: 11px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
-    }
-
-    .marks-bar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      min-height: 24px;
-    }
-    .mark-chip {
-      padding: 4px 8px;
-      font-size: 11px;
-      border-radius: 8px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-      cursor: pointer;
     }
 
     .controls {
@@ -336,22 +284,15 @@
 
     <div class="transport">
       <button id="playBtn">Play</button>
-      <button id="markBtn" class="mark-btn">+ Mark</button>
-      <button id="clearMarksBtn">Wyczyść mark</button>
       <button id="demoBtn">Tryb Demo</button>
       <div class="timeline-wrap">
-        <div class="seek-track">
-          <input id="seekBar" type="range" min="0" max="1000" value="0" />
-          <div class="mark-layer" id="markLayer"></div>
-        </div>
+        <input id="seekBar" type="range" min="0" max="1000" value="0" />
         <div class="time-row">
           <span id="curTime">0.00s</span>
           <span id="durTime">4.00s</span>
         </div>
       </div>
     </div>
-
-    <div class="marks-bar" id="marksBar"></div>
     <div class="status" id="statusText">Gotowy. Wgraj wideo z telefonu albo przetestuj w trybie Demo.</div>
   </section>
 
@@ -377,7 +318,7 @@
         <button data-preset="slow">Slow 0.4x</button>
       </div>
       <canvas id="curveCanvas" width="320" height="150"></canvas>
-      <div class="hint">Przeciągaj punkty góra/dół (0.2x – 4.0x). Czerwone pionowe linie to Twoje znaczniki <strong>Mark</strong>.</div>
+      <div class="hint">Przeciągaj punkty góra/dół (0.2x – 4.0x), aby ustawić krzywą prędkości.</div>
     </div>
 
     <div class="section">
@@ -407,13 +348,9 @@
 
   const fileInput = document.getElementById('fileInput');
   const playBtn = document.getElementById('playBtn');
-  const markBtn = document.getElementById('markBtn');
-  const clearMarksBtn = document.getElementById('clearMarksBtn');
   const demoBtn = document.getElementById('demoBtn');
   const exportBtn = document.getElementById('exportBtn');
   const seekBar = document.getElementById('seekBar');
-  const markLayer = document.getElementById('markLayer');
-  const marksBar = document.getElementById('marksBar');
   const curTimeEl = document.getElementById('curTime');
   const durTimeEl = document.getElementById('durTime');
   const hudBadge = document.getElementById('hudBadge');
@@ -435,7 +372,6 @@
   let lastTs = 0;
   let selectedRatio = 'auto';
   let frameHistory = [];
-  let marks = []; // znormalizowane pozycje 0..1 na obu liniach czasu
 
   const presets = {
     normal:  [1.0, 1.0, 1.0, 1.0, 1.0],
@@ -480,36 +416,6 @@
     return usingDemo ? demoTime : (video.currentTime || 0);
   }
 
-  function seekToNorm(norm) {
-    const clamped = Math.max(0, Math.min(1, norm));
-    if (usingDemo) demoTime = clamped * demoDuration;
-    else if (video.duration) video.currentTime = clamped * video.duration;
-  }
-
-  function renderMarksUI() {
-    markLayer.innerHTML = '';
-    marksBar.innerHTML = '';
-    const dur = getDuration();
-
-    marks.forEach((m, idx) => {
-      const dot = document.createElement('div');
-      dot.className = 'mark-dot';
-      dot.style.left = (m * 100) + '%';
-      dot.title = `Mark ${idx + 1}: ${(m * dur).toFixed(2)}s`;
-      dot.addEventListener('click', (e) => {
-        e.stopPropagation();
-        seekToNorm(m);
-      });
-      markLayer.appendChild(dot);
-
-      const chip = document.createElement('button');
-      chip.className = 'mark-chip';
-      chip.textContent = `● M${idx + 1} (${(m * dur).toFixed(2)}s)`;
-      chip.addEventListener('click', () => seekToNorm(m));
-      marksBar.appendChild(chip);
-    });
-  }
-
   function sampleSpeed(normT) {
     const clamped = Math.max(0, Math.min(1, normT));
     const segs = points.length - 1;
@@ -548,24 +454,6 @@
       cCtx.fillText(val.toFixed(1) + 'x', 4, y - 3);
     });
 
-    // Znaczniki Mark na krzywej Speed Ramp
-    marks.forEach((m, i) => {
-      const mx = m * (w - 20) + 10;
-      cCtx.strokeStyle = 'rgba(239,68,68,0.75)';
-      cCtx.lineWidth = 1.5;
-      cCtx.setLineDash([4, 3]);
-      cCtx.beginPath(); cCtx.moveTo(mx, 0); cCtx.lineTo(mx, h); cCtx.stroke();
-      cCtx.setLineDash([]);
-
-      cCtx.beginPath();
-      cCtx.arc(mx, 8, 4.5, 0, Math.PI * 2);
-      cCtx.fillStyle = '#ef4444';
-      cCtx.fill();
-      cCtx.fillStyle = '#fecaca';
-      cCtx.font = '9px sans-serif';
-      cCtx.fillText('M' + (i + 1), Math.min(w - 18, mx + 5), 11);
-    });
-
     // Krzywa
     cCtx.beginPath();
     points.forEach((p, i) => {
@@ -579,7 +467,7 @@
 
     // Playhead
     const px = normT * (w - 20) + 10;
-    cCtx.strokeStyle = 'rgba(255,255,255,0.45)';
+    cCtx.strokeStyle = 'rgba(255,255,255,0.35)';
     cCtx.lineWidth = 1.5;
     cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
 
@@ -618,6 +506,7 @@
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
+    // Siatka tła
     ctx.strokeStyle = 'rgba(56,189,248,0.12)';
     ctx.lineWidth = 2;
     const step = Math.min(w, h) / 10;
@@ -628,6 +517,7 @@
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
+    // Poruszający się obiekt
     const norm = (t % demoDuration) / demoDuration;
     const angle = norm * Math.PI * 2;
     const cx = w / 2 + Math.sin(angle * 2) * (w * 0.28);
@@ -679,8 +569,10 @@
     if (amount <= 0 || frameHistory.length <= 1) {
       pCtx.drawImage(current, 0, 0);
     } else {
+      // Podstawa
       pCtx.globalAlpha = 1;
       pCtx.drawImage(frameHistory[frameHistory.length - 1], 0, 0);
+      // Mieszanie poprzednich klatek
       for (let i = 0; i < frameHistory.length - 1; i++) {
         const w = ((i + 1) / frameHistory.length) * amount * 0.65;
         pCtx.globalAlpha = w;
@@ -720,6 +612,7 @@
     requestAnimationFrame(loop);
   }
 
+  // Obsługa krzywej
   function getPointerIndex(e) {
     const rect = curveCanvas.getBoundingClientRect();
     const x = ((e.clientX ?? e.touches[0].clientX) - rect.left) * (curveCanvas.width / rect.width);
@@ -748,21 +641,7 @@
   curveCanvas.addEventListener('pointermove', movePoint);
   curveCanvas.addEventListener('pointerup', () => { dragIndex = -1; });
 
-  // Dodawanie / czyszczenie znaczników Mark
-  markBtn.addEventListener('click', () => {
-    const norm = Math.max(0, Math.min(1, getCurrentTime() / getDuration()));
-    marks.push(norm);
-    marks.sort((a, b) => a - b);
-    renderMarksUI();
-    statusText.textContent = `Dodano Mark w ${(norm * getDuration()).toFixed(2)}s.`;
-  });
-
-  clearMarksBtn.addEventListener('click', () => {
-    marks = [];
-    renderMarksUI();
-    statusText.textContent = 'Wyczyszczono wszystkie znaczniki Mark.';
-  });
-
+  // Presety
   document.getElementById('presetGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-preset]');
     if (!btn) return;
@@ -771,6 +650,7 @@
     points = [...presets[btn.dataset.preset]];
   });
 
+  // Proporcje
   document.getElementById('ratioGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-ratio]');
     if (!btn) return;
@@ -780,9 +660,11 @@
     setCanvasSize();
   });
 
+  // Suwaki blur
   blurAmt.addEventListener('input', () => blurAmtLabel.textContent = blurAmt.value + '%');
   blurSamples.addEventListener('input', () => blurSamplesLabel.textContent = blurSamples.value);
 
+  // Play / Pause
   playBtn.addEventListener('click', () => {
     isPlaying = !isPlaying;
     playBtn.textContent = isPlaying ? 'Pause' : 'Play';
@@ -792,20 +674,23 @@
     }
   });
 
+  // Demo
   demoBtn.addEventListener('click', () => {
     usingDemo = true;
     video.pause();
     demoTime = 0;
     setCanvasSize();
-    renderMarksUI();
     statusText.textContent = 'Tryb Demo aktywny.';
   });
 
+  // Seek
   seekBar.addEventListener('input', () => {
     const norm = parseInt(seekBar.value, 10) / 1000;
-    seekToNorm(norm);
+    if (usingDemo) demoTime = norm * demoDuration;
+    else if (video.duration) video.currentTime = norm * video.duration;
   });
 
+  // Wgrywanie wideo
   fileInput.addEventListener('change', () => {
     const file = fileInput.files[0];
     if (!file) return;
@@ -815,11 +700,11 @@
       usingDemo = false;
       video.currentTime = 0;
       setCanvasSize();
-      renderMarksUI();
       statusText.textContent = `Załadowano: ${file.name} (${video.videoWidth}×${video.videoHeight})`;
     };
   });
 
+  // Eksport WebM
   let recorder = null;
   let chunks = [];
 
@@ -866,7 +751,6 @@
   });
 
   setCanvasSize();
-  renderMarksUI();
   requestAnimationFrame(loop);
 })();
 </script>

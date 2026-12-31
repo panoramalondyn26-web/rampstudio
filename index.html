@@ -6,17 +6,17 @@
   <title>RampStudio — DJI Style Speed Ramp & Super Blur</title>
   <style>
     :root {
-      --bg: #0b0d11;
-      --panel: #141821;
-      --panel-2: #1c2230;
-      --border: #2b3447;
-      --text: #eef2f8;
-      --muted: #9aa7bd;
+      --bg: #080a0e;
+      --panel: #121722;
+      --panel-2: #1f2738;
+      --border: #3a4761;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
       --accent: #38bdf8;
       --accent-2: #818cf8;
-      --curve: #ef4444;
-      --blur: #a855f7;
-      --marker: #ef4444;
+      --curve: #ff4d4f;
+      --blur: #c084fc;
+      --marker: #ff4d4f;
       --ok: #34d399;
     }
 
@@ -29,6 +29,7 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      font-size: 14px;
     }
 
     header {
@@ -39,37 +40,37 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
+      padding: 12px 14px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 16px; }
     .dot {
-      width: 10px; height: 10px; border-radius: 50%;
+      width: 11px; height: 11px; border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
     }
     .actions { display: flex; gap: 8px; }
 
     button, .btn-label {
       appearance: none;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 11px;
+      padding: 10px 13px;
       border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
     }
-    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #071019; border: none; }
-    button.mark-btn { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.65); color: #fecaca; }
-    button.blur-btn { background: rgba(168,85,247,.16); border-color: rgba(168,85,247,.65); color: #e9d5ff; }
-    button.active { border-color: var(--curve); background: rgba(239,68,68,.18); color: #fecaca; }
-    button.blur-active { border-color: var(--blur); background: rgba(168,85,247,.25); color: #f3e8ff; }
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06101a; border: none; }
+    button.mark-btn { background: rgba(255,77,79,.22); border-color: #ff4d4f; color: #ffe4e6; }
+    button.blur-btn { background: rgba(192,132,252,.22); border-color: #c084fc; color: #f3e8ff; }
+    button.active { border-color: var(--curve); background: rgba(255,77,79,.26); color: #fff; }
+    button.blur-active { border-color: var(--blur); background: rgba(192,132,252,.32); color: #fff; }
     button:disabled { opacity: .45; cursor: not-allowed; }
 
     .app {
@@ -79,25 +80,25 @@
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     /* 1. GÓRA: Ekran główny */
     .viewer-card {
       background: var(--panel);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .stage {
       position: relative;
       width: 100%;
-      height: 42vh;
+      height: 40vh;
       min-height: 220px;
-      background: #05070a;
+      background: #040608;
       border-radius: 10px;
       overflow: hidden;
       display: flex;
@@ -107,36 +108,36 @@
     canvas#previewCanvas { max-width: 100%; max-height: 100%; display: block; }
     .hud {
       position: absolute; top: 8px; left: 8px;
-      background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.14);
-      padding: 4px 8px; border-radius: 8px; font-size: 12px; font-variant-numeric: tabular-nums;
+      background: rgba(0,0,0,.82); border: 1px solid rgba(255,255,255,.28);
+      padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
     }
     .ratio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .ratio-row button { padding: 6px; }
+    .ratio-row button { padding: 8px 6px; }
 
     /* 2. ŚRODEK: Oś czasu z markerami */
     .timeline-card {
       background: var(--panel);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
     .transport {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .time-txt { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .time-txt { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 
     canvas#timelineCanvas {
       width: 100%;
-      height: 88px;
+      height: 105px;
       border-radius: 10px;
-      background: #0a0e16;
-      border: 1px solid #222b3d;
+      background: #080c14;
+      border: 1.5px solid #334155;
       touch-action: none;
       display: block;
       cursor: pointer;
@@ -145,54 +146,55 @@
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      min-height: 22px;
+      min-height: 24px;
     }
     .marker-chip {
-      padding: 4px 8px;
+      padding: 6px 10px;
       border-radius: 8px;
-      font-size: 11px;
-      background: rgba(239,68,68,.14);
-      border: 1px solid rgba(239,68,68,.45);
-      color: #fecaca;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255,77,79,.22);
+      border: 1.5px solid rgba(255,77,79,.65);
+      color: #ffe4e6;
       cursor: pointer;
     }
-    .marker-chip.selected { border-color: #fff; background: rgba(239,68,68,.35); }
+    .marker-chip.selected { border-color: #fff; background: rgba(255,77,79,.45); }
 
-    /* 3. DÓŁ: Sterowniki (Speed Ramp + Motion Blur + Oś czasu bluru) */
+    /* 3. DÓŁ: Sterowniki */
     .controls-card {
       background: var(--panel);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 18px;
     }
     .section-title {
       display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted);
-      margin-bottom: 6px;
+      font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .6px; color: var(--text);
+      margin-bottom: 8px;
     }
-    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-    @media (max-width: 440px) { .presets { grid-template-columns: repeat(3, 1fr); } }
-    .presets button { padding: 7px 6px; }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    @media (max-width: 500px) { .presets { grid-template-columns: repeat(3, 1fr); } }
+    .presets button { padding: 9px 6px; font-size: 12px; }
 
-    .curve-tools {
+    .curve-tools, .blur-tools {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       margin-bottom: 8px;
       flex-wrap: wrap;
     }
-    .curve-tools button { padding: 5px 9px; font-size: 11px; }
-    .curve-hint { font-size: 11px; color: var(--muted); margin-left: auto; }
+    .curve-tools button, .blur-tools button { padding: 8px 10px; font-size: 12px; }
+    .curve-hint { font-size: 12px; color: var(--muted); margin-left: auto; }
 
     canvas#curveCanvas {
       width: 100%;
-      height: 160px;
+      height: 210px;
       border-radius: 10px;
-      background: #0a0e16;
-      border: 1px solid #222b3d;
+      background: #080c14;
+      border: 1.5px solid #334155;
       touch-action: none;
       display: block;
       cursor: crosshair;
@@ -202,35 +204,26 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .blur-tiers button { padding: 8px 6px; }
-
-    .blur-tools {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .blur-tools button { padding: 5px 9px; font-size: 11px; }
+    .blur-tiers button { padding: 10px 6px; }
 
     canvas#blurTimelineCanvas {
       width: 100%;
-      height: 76px;
+      height: 96px;
       border-radius: 10px;
-      background: #0a0e16;
-      border: 1px solid #2b2242;
+      background: #080c14;
+      border: 1.5px solid #4c2e7a;
       touch-action: none;
       display: block;
       cursor: pointer;
     }
 
-    .slider-row { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-    .slider-row label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-    .slider-row span { color: var(--text); font-weight: 600; }
-    input[type="range"] { width: 100%; accent-color: var(--blur); }
-    .status { font-size: 12px; color: var(--ok); min-height: 16px; }
+    .slider-row { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); font-weight: 600; }
+    .slider-row span { color: var(--text); font-weight: 800; }
+    input[type="range"] { width: 100%; accent-color: var(--blur); height: 28px; }
+    .status { font-size: 13px; font-weight: 600; color: var(--ok); min-height: 18px; }
     input[type="file"], video { display: none; }
   </style>
 </head>
@@ -269,7 +262,7 @@
       <button id="demoBtn">Demo</button>
       <span class="time-txt"><span id="curTime">0.00s</span> / <span id="durTime">4.00s</span></span>
     </div>
-    <canvas id="timelineCanvas" width="680" height="88"></canvas>
+    <canvas id="timelineCanvas" width="680" height="105"></canvas>
     <div class="marker-list" id="markerList"></div>
   </section>
 
@@ -278,7 +271,7 @@
     <div>
       <div class="section-title">
         <span>Speed Ramp (DJI Style)</span>
-        <strong id="speedLabel" style="color:var(--curve)">1.00x</strong>
+        <strong id="speedLabel" style="color:var(--curve);font-size:15px;">1.00x</strong>
       </div>
       <div class="presets" id="presetGroup">
         <button data-preset="normal" class="active">Normalny</button>
@@ -290,17 +283,17 @@
         <button data-preset="flashOut">Flash Out</button>
       </div>
       <div class="curve-tools">
-        <button id="addPtBtn">+ Punkt na krzywej</button>
+        <button id="addPtBtn">+ Punkt</button>
         <button id="delPtBtn">Usuń punkt</button>
         <span class="curve-hint">Przeciągaj <strong>lewo/prawo i góra/dół</strong></span>
       </div>
-      <canvas id="curveCanvas" width="640" height="160"></canvas>
+      <canvas id="curveCanvas" width="640" height="210"></canvas>
     </div>
 
     <div>
       <div class="section-title">
         <span>Motion Blur</span>
-        <strong id="blurModeLabel" style="color:var(--blur)">Normal</strong>
+        <strong id="blurModeLabel" style="color:var(--blur);font-size:14px;">Normal</strong>
       </div>
 
       <div class="blur-tiers" id="blurTierGroup">
@@ -311,10 +304,10 @@
 
       <div class="blur-tools">
         <button id="addBlurMarkBtn" class="blur-btn">+ Blur Mark</button>
-        <button id="delBlurMarkBtn">Usuń blur mark</button>
-        <span class="curve-hint">Linia czasu bluru (przeciągaj kropki)</span>
+        <button id="delBlurMarkBtn">Usuń blur</button>
+        <span class="curve-hint">Oś czasu bluru</span>
       </div>
-      <canvas id="blurTimelineCanvas" width="640" height="76"></canvas>
+      <canvas id="blurTimelineCanvas" width="640" height="96"></canvas>
 
       <div class="slider-row">
         <label>Podbicie siły bluru <span id="blurAmtLabel">55%</span></label>
@@ -367,12 +360,12 @@
   const blurSamplesLabel = document.getElementById('blurSamplesLabel');
 
   const MIN_SPEED = 0.2, MAX_SPEED = 4.0;
-  const PAD_X = 16, PAD_Y = 16;
+  const PAD_X = 24, PAD_Y = 22;
 
   const BLUR_TIERS = {
-    normal: { name: 'Normal', mult: 0.45, samples: 5,  trail: 0.42, glow: 0 },
-    medium: { name: 'Medium', mult: 0.85, samples: 10, trail: 0.72, glow: 1.5 },
-    super:  { name: 'Super Blur', mult: 1.45, samples: 16, trail: 0.94, glow: 4.5 }
+    normal: { name: 'Normal', mult: 0.45, samples: 5,  trail: 0.42 },
+    medium: { name: 'Medium', mult: 0.85, samples: 10, trail: 0.72 },
+    super:  { name: 'Super Blur', mult: 1.45, samples: 16, trail: 0.94 }
   };
   let activeTier = 'normal';
 
@@ -389,11 +382,9 @@
   let points = presets.normal.map(p => ({ ...p }));
   let selectedPtIdx = -1;
 
-  // Markery wideo (czerwone)
   let markers = [];
   let selectedMarker = -1;
 
-  // Punkty na linii czasu Motion Blur: { t: 0..1, level: 0.2..1.0 }
   let blurMarks = [
     { t: 0.0, level: 0.4 },
     { t: 0.5, level: 0.95 },
@@ -411,7 +402,7 @@
   let frameHistory = [];
 
   let dragCurveIdx = -1;
-  let dragMode = null; // 'scrub' | 'marker' | 'blur-marker' | 'blur-scrub'
+  let dragMode = null;
 
   const getDuration = () => usingDemo ? demoDuration : (video.duration || 1);
   const getCurrentTime = () => usingDemo ? demoTime : (video.currentTime || 0);
@@ -447,4 +438,533 @@
       if (t >= p0.t && t <= p1.t) {
         const f = (t - p0.t) / Math.max(0.0001, p1.t - p0.t);
         const smooth = (1 - Math.cos(f * Math.PI)) / 2;
-        return Math.max(MIN_SPEED, Math.min(MAX_SPEED, p0.s + (p1.s - p0.s) *
+        return Math.max(MIN_SPEED, Math.min(MAX_SPEED, p0.s + (p1.s - p0.s) * smooth));
+      }
+    }
+    return 1.0;
+  }
+
+  function sampleBlurLevel(normT) {
+    const t = Math.max(0, Math.min(1, normT));
+    if (!blurMarks.length) return 0.6;
+    if (t <= blurMarks[0].t) return blurMarks[0].level;
+    if (t >= blurMarks[blurMarks.length - 1].t) return blurMarks[blurMarks.length - 1].level;
+    for (let i = 0; i < blurMarks.length - 1; i++) {
+      const a = blurMarks[i], b = blurMarks[i + 1];
+      if (t >= a.t && t <= b.t) {
+        const f = (t - a.t) / Math.max(0.0001, b.t - a.t);
+        const smooth = (1 - Math.cos(f * Math.PI)) / 2;
+        return a.level + (b.level - a.level) * smooth;
+      }
+    }
+    return 0.6;
+  }
+
+  function tToX(t) { return PAD_X + t * (curveCanvas.width - PAD_X * 2); }
+  function xToT(x) { return Math.max(0, Math.min(1, (x - PAD_X) / (curveCanvas.width - PAD_X * 2))); }
+  function speedToY(sp) {
+    const h = curveCanvas.height - PAD_Y * 2;
+    return PAD_Y + (1 - (sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * h;
+  }
+  function yToSpeed(y) {
+    const h = curveCanvas.height - PAD_Y * 2;
+    const n = 1 - Math.max(0, Math.min(1, (y - PAD_Y) / h));
+    return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
+  }
+
+  function renderMarkersChips() {
+    markerList.innerHTML = '';
+    const dur = getDuration();
+    markers.forEach((m, idx) => {
+      const chip = document.createElement('button');
+      chip.className = 'marker-chip' + (idx === selectedMarker ? ' selected' : '');
+      chip.textContent = `M${idx + 1} • ${(m.t * dur).toFixed(2)}s`;
+      chip.addEventListener('click', () => {
+        selectedMarker = idx;
+        seekToNorm(m.t);
+        renderMarkersChips();
+      });
+      markerList.appendChild(chip);
+    });
+  }
+
+  function drawTimeline(normT) {
+    const w = tlCanvas.width, h = tlCanvas.height;
+    tCtx.clearRect(0, 0, w, h);
+
+    tCtx.fillStyle = '#182235';
+    tCtx.fillRect(14, 26, w - 28, 54);
+    tCtx.strokeStyle = '#475569';
+    tCtx.lineWidth = 2;
+    tCtx.strokeRect(14, 26, w - 28, 54);
+
+    // Podgląd krzywej prędkości na osi czasu
+    tCtx.beginPath();
+    for (let i = 0; i <= 80; i++) {
+      const tn = i / 80;
+      const sp = sampleSpeed(tn);
+      const x = 14 + tn * (w - 28);
+      const y = 76 - ((sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * 46;
+      i === 0 ? tCtx.moveTo(x, y) : tCtx.lineTo(x, y);
+    }
+    tCtx.strokeStyle = 'rgba(255,77,79,.8)';
+    tCtx.lineWidth = 2.5;
+    tCtx.stroke();
+
+    // Markery
+    markers.forEach((m, i) => {
+      const x = 14 + m.t * (w - 28);
+      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff4d4f';
+      tCtx.lineWidth = 2.5;
+      tCtx.beginPath(); tCtx.moveTo(x, 12); tCtx.lineTo(x, h - 8); tCtx.stroke();
+
+      tCtx.beginPath();
+      tCtx.arc(x, 22, i === selectedMarker ? 10 : 8, 0, Math.PI * 2);
+      tCtx.fillStyle = '#ff4d4f';
+      tCtx.fill();
+      tCtx.strokeStyle = '#fff';
+      tCtx.lineWidth = 2;
+      tCtx.stroke();
+    });
+
+    // Playhead
+    const px = 14 + normT * (w - 28);
+    tCtx.strokeStyle = '#38bdf8';
+    tCtx.lineWidth = 3.5;
+    tCtx.beginPath(); tCtx.moveTo(px, 4); tCtx.lineTo(px, h - 4); tCtx.stroke();
+  }
+
+  function drawBlurTimeline(normT) {
+    const w = blurTlCanvas.width, h = blurTlCanvas.height;
+    bCtx.clearRect(0, 0, w, h);
+
+    bCtx.fillStyle = '#1b1430';
+    bCtx.fillRect(14, 18, w - 28, h - 32);
+
+    bCtx.beginPath();
+    bCtx.moveTo(14, h - 14);
+    for (let i = 0; i <= 80; i++) {
+      const tn = i / 80;
+      const lvl = sampleBlurLevel(tn);
+      const x = 14 + tn * (w - 28);
+      const y = (h - 14) - lvl * (h - 32);
+      bCtx.lineTo(x, y);
+    }
+    bCtx.lineTo(w - 14, h - 14);
+    bCtx.closePath();
+    bCtx.fillStyle = activeTier === 'super' ? 'rgba(192,132,252,.55)' : 'rgba(168,85,247,.38)';
+    bCtx.fill();
+
+    // Czerwone przerywane linie markerów
+    markers.forEach((m, i) => {
+      const mx = 14 + m.t * (w - 28);
+      bCtx.save();
+      bCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
+      bCtx.lineWidth = 2;
+      bCtx.setLineDash([6, 4]);
+      bCtx.beginPath(); bCtx.moveTo(mx, 0); bCtx.lineTo(mx, h); bCtx.stroke();
+      bCtx.setLineDash([]);
+      bCtx.fillStyle = '#ffe4e6';
+      bCtx.font = 'bold 13px sans-serif';
+      bCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 4), 14);
+      bCtx.restore();
+    });
+
+    // Fioletowe punkty bluru
+    blurMarks.forEach((m, i) => {
+      const x = 14 + m.t * (w - 28);
+      const y = (h - 14) - m.level * (h - 32);
+      bCtx.save();
+      bCtx.strokeStyle = i === selectedBlurMark ? 'rgba(255,255,255,.85)' : 'rgba(192,132,252,.5)';
+      bCtx.lineWidth = 1.6;
+      bCtx.setLineDash([4, 4]);
+      bCtx.beginPath(); bCtx.moveTo(x, 0); bCtx.lineTo(x, h); bCtx.stroke();
+      bCtx.restore();
+
+      bCtx.beginPath();
+      bCtx.arc(x, y, i === selectedBlurMark ? 11 : 9, 0, Math.PI * 2);
+      bCtx.fillStyle = '#c084fc';
+      bCtx.fill();
+      bCtx.lineWidth = 2.5;
+      bCtx.strokeStyle = i === selectedBlurMark ? '#ffffff' : '#080c14';
+      bCtx.stroke();
+    });
+
+    const px = 14 + normT * (w - 28);
+    bCtx.strokeStyle = '#38bdf8';
+    bCtx.lineWidth = 3;
+    bCtx.beginPath(); bCtx.moveTo(px, 4); bCtx.lineTo(px, h - 4); bCtx.stroke();
+  }
+
+  function drawCurve(normT) {
+    const w = curveCanvas.width, h = curveCanvas.height;
+    cCtx.clearRect(0, 0, w, h);
+
+    // Wyraźna siatka i etykiety prędkości
+    cCtx.font = 'bold 14px sans-serif';
+    cCtx.fillStyle = '#cbd5e1';
+    [0.5, 1.0, 2.0, 3.0, 4.0].forEach(v => {
+      const y = speedToY(v);
+      cCtx.strokeStyle = v === 1.0 ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.14)';
+      cCtx.lineWidth = v === 1.0 ? 2 : 1.2;
+      cCtx.beginPath(); cCtx.moveTo(PAD_X, y); cCtx.lineTo(w - PAD_X, y); cCtx.stroke();
+      cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 5);
+    });
+
+    // Wyraźne czerwone przerywane linie markerów
+    markers.forEach((m, i) => {
+      const mx = tToX(m.t);
+      cCtx.save();
+      cCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
+      cCtx.lineWidth = 2.2;
+      cCtx.setLineDash([6, 4]);
+      cCtx.beginPath(); cCtx.moveTo(mx, 0); cCtx.lineTo(mx, h); cCtx.stroke();
+      cCtx.setLineDash([]);
+      cCtx.fillStyle = '#ffe4e6';
+      cCtx.font = 'bold 13px sans-serif';
+      cCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 5), 16);
+      cCtx.restore();
+    });
+
+    const yBase = speedToY(1.0);
+    cCtx.beginPath();
+    cCtx.moveTo(tToX(0), yBase);
+    for (let i = 0; i <= 140; i++) {
+      const tn = i / 140;
+      cCtx.lineTo(tToX(tn), speedToY(sampleSpeed(tn)));
+    }
+    cCtx.lineTo(tToX(1), yBase);
+    cCtx.closePath();
+    cCtx.fillStyle = 'rgba(255, 77, 79, 0.22)';
+    cCtx.fill();
+
+    cCtx.beginPath();
+    for (let i = 0; i <= 140; i++) {
+      const tn = i / 140;
+      const x = tToX(tn), y = speedToY(sampleSpeed(tn));
+      i === 0 ? cCtx.moveTo(x, y) : cCtx.lineTo(x, y);
+    }
+    cCtx.strokeStyle = '#ff4d4f';
+    cCtx.lineWidth = 4;
+    cCtx.stroke();
+
+    const px = tToX(normT);
+    cCtx.strokeStyle = '#38bdf8';
+    cCtx.lineWidth = 2.5;
+    cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
+
+    // Duże punkty do chwytania palcem
+    points.forEach((p, i) => {
+      const x = tToX(p.t), y = speedToY(p.s);
+      const active = (i === dragCurveIdx || i === selectedPtIdx);
+      cCtx.beginPath();
+      cCtx.arc(x, y, active ? 13 : 10, 0, Math.PI * 2);
+      cCtx.fillStyle = active ? '#ff4d4f' : '#ffffff';
+      cCtx.fill();
+      cCtx.lineWidth = 3;
+      cCtx.strokeStyle = active ? '#ffffff' : '#ff4d4f';
+      cCtx.stroke();
+    });
+  }
+
+  function drawCover(ctx, src, sw, sh, dw, dh) {
+    const sr = sw / sh, dr = dw / dh;
+    let rw = dw, rh = dh, ox = 0, oy = 0;
+    if (sr > dr) { rw = dh * sr; ox = (dw - rw) / 2; }
+    else { rh = dw / sr; oy = (dh - rh) / 2; }
+    ctx.drawImage(src, ox, oy, rw, rh);
+  }
+
+  function renderDemo(ctx, w, h, t) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    const a = (t % demoDuration) / demoDuration * Math.PI * 2;
+    const cx = w / 2 + Math.sin(a * 2) * (w * 0.28);
+    const cy = h / 2 + Math.cos(a) * (h * 0.28);
+    ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8'; ctx.fill();
+  }
+
+  function captureFrame() {
+    const off = document.createElement('canvas');
+    off.width = preview.width; off.height = preview.height;
+    const oCtx = off.getContext('2d');
+    if (usingDemo) renderDemo(oCtx, off.width, off.height, demoTime);
+    else if (video.readyState >= 2) drawCover(oCtx, video, video.videoWidth, video.videoHeight, off.width, off.height);
+    return off;
+  }
+
+  function render() {
+    const dur = getDuration(), t = getCurrentTime(), normT = dur > 0 ? t / dur : 0;
+    const sp = sampleSpeed(normT);
+    if (!usingDemo) video.playbackRate = sp;
+
+    const snap = captureFrame();
+    const tier = BLUR_TIERS[activeTier];
+    const sliderAmt = parseInt(blurAmt.value, 10) / 100;
+    const sliderSamples = parseInt(blurSamples.value, 10);
+    const blurLvl = sampleBlurLevel(normT);
+    const speedBoost = Math.max(0.5, sp / 1.5);
+    const effectiveSamples = Math.max(1, Math.min(20, Math.round(sliderSamples * (tier.samples / 6))));
+    const effectiveAmt = Math.min(1.8, sliderAmt * tier.mult * blurLvl * speedBoost);
+
+    frameHistory.push(snap);
+    while (frameHistory.length > effectiveSamples) frameHistory.shift();
+
+    pCtx.clearRect(0, 0, preview.width, preview.height);
+    pCtx.globalAlpha = 1;
+    pCtx.drawImage(frameHistory[frameHistory.length - 1], 0, 0);
+
+    if (effectiveAmt > 0.02 && frameHistory.length > 1) {
+      for (let i = 0; i < frameHistory.length - 1; i++) {
+        const weight = ((i + 1) / frameHistory.length) * effectiveAmt * tier.trail;
+        pCtx.globalAlpha = Math.min(0.88, weight);
+        const jitter = activeTier === 'super' ? (frameHistory.length - 1 - i) * 1.4 : 0;
+        pCtx.drawImage(frameHistory[i], jitter * 0.35, 0);
+      }
+      pCtx.globalAlpha = 1;
+    }
+
+    curTimeEl.textContent = t.toFixed(2) + 's';
+    durTimeEl.textContent = dur.toFixed(2) + 's';
+    speedLabel.textContent = sp.toFixed(2) + 'x';
+    blurModeLabel.textContent = `${tier.name} (${Math.round(blurLvl * 100)}%)`;
+    hud.textContent = `${sp.toFixed(2)}x • ${tier.name}`;
+    drawTimeline(normT);
+    drawBlurTimeline(normT);
+    drawCurve(normT);
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    if (isPlaying) {
+      if (usingDemo) {
+        demoTime += dt * sampleSpeed(demoTime / demoDuration);
+        if (demoTime >= demoDuration) { demoTime = 0; if (isExporting) stopExport(); }
+      } else if (video.ended) {
+        isPlaying = false; playBtn.textContent = 'Play'; if (isExporting) stopExport();
+      }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  function tlPos(e) {
+    const r = tlCanvas.getBoundingClientRect();
+    const cx = e.clientX ?? e.touches[0].clientX;
+    return Math.max(0, Math.min(1, (cx - r.left) / r.width));
+  }
+  tlCanvas.addEventListener('pointerdown', (e) => {
+    tlCanvas.setPointerCapture(e.pointerId);
+    const n = tlPos(e);
+    let hit = -1, best = 0.04;
+    markers.forEach((m, i) => { const d = Math.abs(m.t - n); if (d < best) { best = d; hit = i; } });
+    if (hit !== -1) { selectedMarker = hit; dragMode = 'marker'; renderMarkersChips(); }
+    else { dragMode = 'scrub'; seekToNorm(n); }
+  });
+  tlCanvas.addEventListener('pointermove', (e) => {
+    if (!dragMode) return;
+    const n = tlPos(e);
+    if (dragMode === 'scrub') seekToNorm(n);
+    else if (dragMode === 'marker' && selectedMarker !== -1) { markers[selectedMarker].t = n; renderMarkersChips(); }
+  });
+  tlCanvas.addEventListener('pointerup', () => { dragMode = null; });
+
+  function blurTlCoords(e) {
+    const r = blurTlCanvas.getBoundingClientRect();
+    const cx = e.clientX ?? e.touches[0].clientX;
+    const cy = e.clientY ?? e.touches[0].clientY;
+    const x = (cx - r.left) * (blurTlCanvas.width / r.width);
+    const y = (cy - r.top) * (blurTlCanvas.height / r.height);
+    const t = Math.max(0, Math.min(1, (x - 14) / (blurTlCanvas.width - 28)));
+    const level = Math.max(0.05, Math.min(1.0, 1 - (y - 18) / (blurTlCanvas.height - 32)));
+    return { x, y, t, level };
+  }
+  blurTlCanvas.addEventListener('pointerdown', (e) => {
+    blurTlCanvas.setPointerCapture(e.pointerId);
+    const { x, y, t } = blurTlCoords(e);
+    let hit = -1, best = 30;
+    blurMarks.forEach((m, i) => {
+      const mx = 14 + m.t * (blurTlCanvas.width - 28);
+      const my = (blurTlCanvas.height - 14) - m.level * (blurTlCanvas.height - 32);
+      const d = Math.hypot(x - mx, y - my);
+      if (d < best) { best = d; hit = i; }
+    });
+    if (hit !== -1) { selectedBlurMark = hit; dragMode = 'blur-marker'; }
+    else { dragMode = 'blur-scrub'; seekToNorm(t); }
+  });
+  blurTlCanvas.addEventListener('pointermove', (e) => {
+    if (!dragMode) return;
+    const { t, level } = blurTlCoords(e);
+    if (dragMode === 'blur-scrub') seekToNorm(t);
+    else if (dragMode === 'blur-marker' && selectedBlurMark !== -1) {
+      blurMarks[selectedBlurMark].t = t;
+      blurMarks[selectedBlurMark].level = level;
+    }
+  });
+  blurTlCanvas.addEventListener('pointerup', () => {
+    if (dragMode === 'blur-marker') blurMarks.sort((a, b) => a.t - b.t);
+    dragMode = null;
+  });
+
+  function getCurveCoords(e) {
+    const r = curveCanvas.getBoundingClientRect();
+    const cx = e.clientX ?? e.touches[0].clientX;
+    const cy = e.clientY ?? e.touches[0].clientY;
+    return { x: (cx - r.left) * (curveCanvas.width / r.width), y: (cy - r.top) * (curveCanvas.height / r.height) };
+  }
+  curveCanvas.addEventListener('pointerdown', (e) => {
+    const { x, y } = getCurveCoords(e);
+    let hit = -1, bestDist = 42;
+    points.forEach((p, i) => {
+      const d = Math.hypot(x - tToX(p.t), y - speedToY(p.s));
+      if (d < bestDist) { bestDist = d; hit = i; }
+    });
+    if (hit !== -1) { dragCurveIdx = hit; selectedPtIdx = hit; curveCanvas.setPointerCapture(e.pointerId); }
+    else selectedPtIdx = -1;
+  });
+  curveCanvas.addEventListener('pointermove', (e) => {
+    if (dragCurveIdx === -1) return;
+    const { x, y } = getCurveCoords(e);
+    const p = points[dragCurveIdx];
+    if (dragCurveIdx > 0 && dragCurveIdx < points.length - 1) {
+      p.t = Math.max(points[dragCurveIdx - 1].t + 0.02, Math.min(points[dragCurveIdx + 1].t - 0.02, xToT(x)));
+    }
+    p.s = yToSpeed(y);
+  });
+  curveCanvas.addEventListener('pointerup', () => { dragCurveIdx = -1; });
+
+  curveCanvas.addEventListener('dblclick', (e) => {
+    const { x, y } = getCurveCoords(e);
+    const newT = xToT(x);
+    if (newT <= 0.02 || newT >= 0.98) return;
+    points.push({ t: newT, s: yToSpeed(y) });
+    points.sort((a, b) => a.t - b.t);
+    selectedPtIdx = points.findIndex(pt => Math.abs(pt.t - newT) < 0.001);
+  });
+
+  addPtBtn.addEventListener('click', () => {
+    const norm = Math.max(0.03, Math.min(0.97, getCurrentTime() / getDuration()));
+    points.push({ t: norm, s: sampleSpeed(norm) });
+    points.sort((a, b) => a.t - b.t);
+    selectedPtIdx = points.findIndex(pt => Math.abs(pt.t - norm) < 0.001);
+  });
+  delPtBtn.addEventListener('click', () => {
+    if (selectedPtIdx > 0 && selectedPtIdx < points.length - 1 && points.length > 2) {
+      points.splice(selectedPtIdx, 1);
+      selectedPtIdx = -1;
+    }
+  });
+
+  addBlurMarkBtn.addEventListener('click', () => {
+    const norm = Math.max(0, Math.min(1, getCurrentTime() / getDuration()));
+    const lvl = activeTier === 'super' ? 1.0 : (activeTier === 'medium' ? 0.75 : 0.45);
+    blurMarks.push({ t: norm, level: lvl });
+    blurMarks.sort((a, b) => a.t - b.t);
+    selectedBlurMark = blurMarks.findIndex(m => Math.abs(m.t - norm) < 0.01);
+    statusText.textContent = `Dodano Blur Mark w ${(norm * getDuration()).toFixed(2)}s.`;
+  });
+  delBlurMarkBtn.addEventListener('click', () => {
+    if (blurMarks.length <= 2 || selectedBlurMark === -1) return;
+    blurMarks.splice(selectedBlurMark, 1);
+    selectedBlurMark = -1;
+  });
+
+  document.getElementById('blurTierGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-tier]');
+    if (!btn) return;
+    activeTier = btn.dataset.tier;
+    document.querySelectorAll('#blurTierGroup button').forEach(b => b.classList.remove('blur-active'));
+    btn.classList.add('blur-active');
+    const t = BLUR_TIERS[activeTier];
+    blurSamples.value = String(t.samples);
+    blurSamplesLabel.textContent = String(t.samples);
+    statusText.textContent = `Tryb Motion Blur: ${t.name}.`;
+  });
+
+  markBtn.addEventListener('click', () => {
+    const n = Math.max(0, Math.min(1, getCurrentTime() / getDuration()));
+    markers.push({ t: n, speed: sampleSpeed(n) });
+    markers.sort((a, b) => a.t - b.t);
+    selectedMarker = markers.findIndex(m => Math.abs(m.t - n) < 0.002);
+    renderMarkersChips();
+  });
+  delMarkBtn.addEventListener('click', () => {
+    if (selectedMarker === -1 || !markers.length) return;
+    markers.splice(selectedMarker, 1);
+    selectedMarker = markers.length ? Math.min(selectedMarker, markers.length - 1) : -1;
+    renderMarkersChips();
+  });
+
+  document.getElementById('presetGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-preset]');
+    if (!btn) return;
+    document.querySelectorAll('#presetGroup button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    points = presets[btn.dataset.preset].map(p => ({ ...p }));
+    selectedPtIdx = -1;
+  });
+
+  document.getElementById('ratioGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-ratio]');
+    if (!btn) return;
+    document.querySelectorAll('#ratioGroup button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRatio = btn.dataset.ratio;
+    setCanvasSize();
+  });
+
+  blurAmt.addEventListener('input', () => { blurAmtLabel.textContent = blurAmt.value + '%'; });
+  blurSamples.addEventListener('input', () => { blurSamplesLabel.textContent = blurSamples.value; });
+
+  playBtn.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    playBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    if (!usingDemo) isPlaying ? video.play().catch(()=>{}) : video.pause();
+  });
+  demoBtn.addEventListener('click', () => { usingDemo = true; video.pause(); demoTime = 0; setCanvasSize(); });
+
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    video.src = URL.createObjectURL(f);
+    video.onloadedmetadata = () => { usingDemo = false; video.currentTime = 0; setCanvasSize(); statusText.textContent = `Załadowano: ${f.name}`; };
+  });
+
+  let recorder = null, chunks = [];
+  function stopExport() {
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    isExporting = false; exportBtn.disabled = false; exportBtn.textContent = 'Eksport';
+  }
+  exportBtn.addEventListener('click', () => {
+    if (typeof MediaRecorder === 'undefined') return;
+    chunks = [];
+    const stream = preview.captureStream(30);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    recorder = new MediaRecorder(stream, { mimeType: mime });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      a.download = 'rampstudio-export.webm';
+      a.click();
+      statusText.textContent = 'Pobrano rampstudio-export.webm';
+    };
+    if (usingDemo) demoTime = 0; else video.currentTime = 0;
+    isExporting = true; isPlaying = true; playBtn.textContent = 'Pause';
+    exportBtn.disabled = true; exportBtn.textContent = 'Nagrywanie...';
+    recorder.start();
+    if (!usingDemo) video.play().catch(()=>{});
+  });
+
+  setCanvasSize();
+  renderMarkersChips();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

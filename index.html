@@ -597,6 +597,8 @@
     return [e[i], e[i + 1]];
   };
   const keptPart = () => 1 - removed.reduce((sum, [a, b]) => sum + b - a, 0);
+  const toOut = t => t - removed.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(t, b) - a), 0);
+  const toSrc = u => [...removed].sort((x, y) => x[0] - y[0]).reduce((t, [a, b]) => t >= a - 1e-9 ? t + b - a : t, u);
   const firstKept = () => { let n = 0, r; while ((r = removedAt(n))) n = r[1]; return n; };
   const snapshot = () => cutHistory.push({ cuts: [...cuts], removed: [...removed] });
   function resetCuts() { cuts = []; removed = []; cutHistory = []; }
@@ -732,59 +734,34 @@
   }
 
   function drawTimeline(normT) {
-    const w = tlCanvas.width, h = tlCanvas.height;
+    const w = tlCanvas.width, h = tlCanvas.height, total = keptPart();
+    const X = t => 14 + toOut(t) / total * (w - 28);
     tCtx.clearRect(0, 0, w, h);
-
-    tCtx.fillStyle = '#182235';
-    tCtx.fillRect(14, 18, w - 28, h - 26);
-    tCtx.strokeStyle = '#475569';
-    tCtx.lineWidth = 2;
-    tCtx.strokeRect(14, 18, w - 28, h - 26);
-
+    tCtx.fillStyle = '#182235'; tCtx.fillRect(14, 18, w - 28, h - 26);
+    tCtx.strokeStyle = '#475569'; tCtx.lineWidth = 2; tCtx.strokeRect(14, 18, w - 28, h - 26);
     tCtx.beginPath();
-    for (let i = 0; i <= 80; i++) {
-      const tn = i / 80;
-      const sp = sampleSpeed(tn);
-      const x = 14 + tn * (w - 28);
-      const y = (h - 12) - ((sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * (h - 36);
-      i === 0 ? tCtx.moveTo(x, y) : tCtx.lineTo(x, y);
+    for (let i = 0; i <= 160; i++) {
+      const sp = sampleSpeed(toSrc(i / 160 * total * 0.9999));
+      tCtx.lineTo(14 + i / 160 * (w - 28), (h - 12) - (sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED) * (h - 36));
     }
-    tCtx.strokeStyle = 'rgba(255,77,79,.85)';
-    tCtx.lineWidth = 2.5;
-    tCtx.stroke();
-
-    markers.forEach((m, i) => {
-      const x = 14 + m.t * (w - 28);
-      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff2a2a';
-      tCtx.lineWidth = 3;
-      tCtx.beginPath(); tCtx.moveTo(x, 8); tCtx.lineTo(x, h - 6); tCtx.stroke();
-
-      tCtx.beginPath();
-      tCtx.arc(x, 16, i === selectedMarker ? 8 : 6.5, 0, Math.PI * 2);
-      tCtx.fillStyle = '#ff2a2a';
-      tCtx.fill();
-      tCtx.strokeStyle = '#fff';
-      tCtx.lineWidth = 2;
-      tCtx.stroke();
-    });
-
-    const X = t => 14 + t * (w - 28);
+    tCtx.strokeStyle = 'rgba(255,77,79,.85)'; tCtx.lineWidth = 2.5; tCtx.stroke();
     if (cuts.length) {
       const [a, b] = segmentAt(normT);
       tCtx.strokeStyle = '#facc15'; tCtx.lineWidth = 3;
       tCtx.strokeRect(X(a), 18, X(b) - X(a), h - 26);
     }
-    removed.forEach(([a, b]) => {
-      tCtx.fillStyle = 'rgba(0,0,0,.8)'; tCtx.fillRect(X(a), 18, X(b) - X(a), h - 26);
-    });
     tCtx.fillStyle = '#facc15';
     cuts.forEach(c => tCtx.fillRect(X(c) - 2, 12, 4, h - 16));
-    outTime.textContent = removed.length ? `Po cięciu: ${(keptPart() * getDuration()).toFixed(2)}s` : '';
-
-    const px = 14 + normT * (w - 28);
-    tCtx.strokeStyle = '#38bdf8';
-    tCtx.lineWidth = 3.5;
-    tCtx.beginPath(); tCtx.moveTo(px, 2); tCtx.lineTo(px, h - 2); tCtx.stroke();
+    markers.forEach((m, i) => {
+      if (removedAt(m.t)) return;
+      tCtx.beginPath(); tCtx.moveTo(X(m.t), 8); tCtx.lineTo(X(m.t), h - 6);
+      tCtx.strokeStyle = i === selectedMarker ? '#fff' : '#ff2a2a'; tCtx.lineWidth = 3; tCtx.stroke();
+      tCtx.beginPath(); tCtx.arc(X(m.t), 16, i === selectedMarker ? 8 : 6.5, 0, Math.PI * 2);
+      tCtx.fillStyle = '#ff2a2a'; tCtx.fill(); tCtx.strokeStyle = '#fff'; tCtx.lineWidth = 2; tCtx.stroke();
+    });
+    outTime.textContent = removed.length ? `Po cięciu: ${(total * getDuration()).toFixed(2)}s` : '';
+    tCtx.strokeStyle = '#38bdf8'; tCtx.lineWidth = 3.5;
+    tCtx.beginPath(); tCtx.moveTo(X(normT), 2); tCtx.lineTo(X(normT), h - 2); tCtx.stroke();
   }
 
   function drawBlurTimeline(normT) {
@@ -960,8 +937,8 @@
     pCtx.drawImage(frameHistory[frameHistory.length - 1], 0, 0);
     pCtx.save(); pCtx.globalAlpha = Math.min(0.9, amt * tier.trail); pCtx.drawImage(helper, 0, 0); pCtx.restore();
     applyLutAndHalation();
-    curTimeEl.textContent = t.toFixed(2) + 's';
-    durTimeEl.textContent = dur.toFixed(2) + 's';
+    curTimeEl.textContent = (toOut(normT) * dur).toFixed(2) + 's';
+    durTimeEl.textContent = (keptPart() * dur).toFixed(2) + 's';
     speedLabel.textContent = sp.toFixed(2) + 'x';
     blurModeLabel.textContent = `${tier.name} (${Math.round(lvl * 100)}%)`;
     hud.textContent = `${sp.toFixed(2)}x • ${tier.name}`;
@@ -1029,12 +1006,12 @@
   };
 
   drag(tlCanvas, ({ x }) => {
-    const n = padT(tlCanvas, x);
-    const hit = markers.findIndex(m => Math.abs(m.t - n) < 0.04);
+    const u = padT(tlCanvas, x), n = toSrc(u * keptPart() * 0.9999);
+    const hit = markers.findIndex(m => !removedAt(m.t) && Math.abs(toOut(m.t) / keptPart() - u) < 0.02);
     if (hit !== -1) { selectedMarker = hit; dragMode = 'marker'; renderMarkersChips(); }
     else { dragMode = 'scrub'; seekToNorm(n); }
   }, ({ x }) => {
-    const n = padT(tlCanvas, x);
+    const n = toSrc(padT(tlCanvas, x) * keptPart() * 0.9999);
     if (dragMode === 'scrub') seekToNorm(n);
     else { markers[selectedMarker].t = n; renderMarkersChips(); }
   }, () => {

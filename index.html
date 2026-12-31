@@ -82,6 +82,7 @@
       gap: 8px;
     }
 
+    /* 1. GÓRA: Ekran główny (kompaktowy pod telefon) */
     .viewer-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
@@ -113,6 +114,7 @@
     .ratio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     .ratio-row button { padding: 6px 4px; font-size: 12px; }
 
+    /* 2. ŚRODEK: Oś czasu z markerami */
     .timeline-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
@@ -158,6 +160,7 @@
     }
     .marker-chip.selected { border-color: #fff; background: rgba(255,77,79,.45); }
 
+    /* 3. DÓŁ: Zakładki Speed Ramp / Motion Blur (zawsze w pełni widoczne) */
     .controls-card {
       background: var(--panel);
       border: 1.5px solid var(--border);
@@ -511,30 +514,6 @@
     return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
   }
 
-  // Pomocnicza funkcja rysująca wyraźną przerywaną linię markera + badge M1/M2 na samym wierzchu
-  function drawMarkerOverlay(ctx, x, h, label, isSelected) {
-    ctx.save();
-    ctx.strokeStyle = isSelected ? '#ffffff' : '#ff2a2a';
-    ctx.lineWidth = isSelected ? 3.5 : 3;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    const bw = 30, bh = 18;
-    const bx = Math.max(2, Math.min(ctx.canvas.width - bw - 2, x - bw / 2));
-    ctx.fillStyle = isSelected ? '#ffffff' : '#ff2a2a';
-    ctx.fillRect(bx, 2, bw, bh);
-    ctx.fillStyle = isSelected ? '#000000' : '#ffffff';
-    ctx.font = 'bold 12px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(label, bx + bw / 2, 11);
-    ctx.restore();
-  }
-
   function renderMarkersChips() {
     markerList.innerHTML = '';
     const dur = getDuration();
@@ -575,13 +554,13 @@
 
     markers.forEach((m, i) => {
       const x = 14 + m.t * (w - 28);
-      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff2a2a';
-      tCtx.lineWidth = 3;
+      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ff4d4f';
+      tCtx.lineWidth = 2.5;
       tCtx.beginPath(); tCtx.moveTo(x, 8); tCtx.lineTo(x, h - 6); tCtx.stroke();
 
       tCtx.beginPath();
       tCtx.arc(x, 16, i === selectedMarker ? 8 : 6.5, 0, Math.PI * 2);
-      tCtx.fillStyle = '#ff2a2a';
+      tCtx.fillStyle = '#ff4d4f';
       tCtx.fill();
       tCtx.strokeStyle = '#fff';
       tCtx.lineWidth = 2;
@@ -599,7 +578,7 @@
     bCtx.clearRect(0, 0, w, h);
 
     bCtx.fillStyle = '#1b1430';
-    bCtx.fillRect(14, 22, w - 28, h - 34);
+    bCtx.fillRect(14, 18, w - 28, h - 30);
 
     bCtx.beginPath();
     bCtx.moveTo(14, h - 12);
@@ -607,7 +586,7 @@
       const tn = i / 80;
       const lvl = sampleBlurLevel(tn);
       const x = 14 + tn * (w - 28);
-      const y = (h - 12) - lvl * (h - 34);
+      const y = (h - 12) - lvl * (h - 30);
       bCtx.lineTo(x, y);
     }
     bCtx.lineTo(w - 14, h - 12);
@@ -615,16 +594,30 @@
     bCtx.fillStyle = activeTier === 'super' ? 'rgba(192,132,252,.55)' : 'rgba(168,85,247,.38)';
     bCtx.fill();
 
-    // Playhead
-    const px = 14 + normT * (w - 28);
-    bCtx.strokeStyle = '#38bdf8';
-    bCtx.lineWidth = 3;
-    bCtx.beginPath(); bCtx.moveTo(px, 2); bCtx.lineTo(px, h - 2); bCtx.stroke();
+    markers.forEach((m, i) => {
+      const mx = 14 + m.t * (w - 28);
+      bCtx.save();
+      bCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
+      bCtx.lineWidth = 2;
+      bCtx.setLineDash([6, 4]);
+      bCtx.beginPath(); bCtx.moveTo(mx, 0); bCtx.lineTo(mx, h); bCtx.stroke();
+      bCtx.setLineDash([]);
+      bCtx.fillStyle = '#ffe4e6';
+      bCtx.font = 'bold 13px sans-serif';
+      bCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 4), 14);
+      bCtx.restore();
+    });
 
-    // Fioletowe punkty bluru
     blurMarks.forEach((m, i) => {
       const x = 14 + m.t * (w - 28);
-      const y = (h - 12) - m.level * (h - 34);
+      const y = (h - 12) - m.level * (h - 30);
+      bCtx.save();
+      bCtx.strokeStyle = i === selectedBlurMark ? 'rgba(255,255,255,.85)' : 'rgba(192,132,252,.5)';
+      bCtx.lineWidth = 1.6;
+      bCtx.setLineDash([4, 4]);
+      bCtx.beginPath(); bCtx.moveTo(x, 0); bCtx.lineTo(x, h); bCtx.stroke();
+      bCtx.restore();
+
       bCtx.beginPath();
       bCtx.arc(x, y, i === selectedBlurMark ? 11 : 9, 0, Math.PI * 2);
       bCtx.fillStyle = '#c084fc';
@@ -634,11 +627,10 @@
       bCtx.stroke();
     });
 
-    // Linie markerów M1, M2... rysowane na samym wierzchu!
-    markers.forEach((m, i) => {
-      const mx = 14 + m.t * (w - 28);
-      drawMarkerOverlay(bCtx, mx, h, `M${i + 1}`, i === selectedMarker);
-    });
+    const px = 14 + normT * (w - 28);
+    bCtx.strokeStyle = '#38bdf8';
+    bCtx.lineWidth = 3;
+    bCtx.beginPath(); bCtx.moveTo(px, 2); bCtx.lineTo(px, h - 2); bCtx.stroke();
   }
 
   function drawCurve(normT) {
@@ -653,6 +645,20 @@
       cCtx.lineWidth = v === 1.0 ? 2 : 1.2;
       cCtx.beginPath(); cCtx.moveTo(PAD_X, y); cCtx.lineTo(w - PAD_X, y); cCtx.stroke();
       cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 4);
+    });
+
+    markers.forEach((m, i) => {
+      const mx = tToX(m.t);
+      cCtx.save();
+      cCtx.strokeStyle = i === selectedMarker ? '#ffffff' : 'rgba(255,77,79,.95)';
+      cCtx.lineWidth = 2.2;
+      cCtx.setLineDash([6, 4]);
+      cCtx.beginPath(); cCtx.moveTo(mx, 0); cCtx.lineTo(mx, h); cCtx.stroke();
+      cCtx.setLineDash([]);
+      cCtx.fillStyle = '#ffe4e6';
+      cCtx.font = 'bold 13px sans-serif';
+      cCtx.fillText(`M${i + 1}`, Math.min(w - 30, mx + 5), 16);
+      cCtx.restore();
     });
 
     const yBase = speedToY(1.0);
@@ -681,12 +687,6 @@
     cCtx.strokeStyle = '#38bdf8';
     cCtx.lineWidth = 2.5;
     cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
-
-    // Linie markerów M1, M2... rysowane na wierzchu nad wypełnieniem i siatką!
-    markers.forEach((m, i) => {
-      const mx = tToX(m.t);
-      drawMarkerOverlay(cCtx, mx, h, `M${i + 1}`, i === selectedMarker);
-    });
 
     points.forEach((p, i) => {
       const x = tToX(p.t), y = speedToY(p.s);
@@ -815,7 +815,7 @@
     const x = (cx - r.left) * (blurTlCanvas.width / r.width);
     const y = (cy - r.top) * (blurTlCanvas.height / r.height);
     const t = Math.max(0, Math.min(1, (x - 14) / (blurTlCanvas.width - 28)));
-    const level = Math.max(0.05, Math.min(1.0, 1 - (y - 22) / (blurTlCanvas.height - 34)));
+    const level = Math.max(0.05, Math.min(1.0, 1 - (y - 18) / (blurTlCanvas.height - 30)));
     return { x, y, t, level };
   }
   blurTlCanvas.addEventListener('pointerdown', (e) => {
@@ -824,7 +824,7 @@
     let hit = -1, best = 30;
     blurMarks.forEach((m, i) => {
       const mx = 14 + m.t * (blurTlCanvas.width - 28);
-      const my = (blurTlCanvas.height - 12) - m.level * (blurTlCanvas.height - 34);
+      const my = (blurTlCanvas.height - 12) - m.level * (blurTlCanvas.height - 30);
       const d = Math.hypot(x - mx, y - my);
       if (d < best) { best = d; hit = i; }
     });
@@ -919,3 +919,86 @@
     blurSamplesLabel.textContent = String(t.samples);
     statusText.textContent = `Tryb Motion Blur: ${t.name}.`;
   });
+
+  markBtn.addEventListener('click', () => {
+    const n = Math.max(0, Math.min(1, getCurrentTime() / getDuration()));
+    markers.push({ t: n, speed: sampleSpeed(n) });
+    markers.sort((a, b) => a.t - b.t);
+    selectedMarker = markers.findIndex(m => Math.abs(m.t - n) < 0.002);
+    renderMarkersChips();
+  });
+  delMarkBtn.addEventListener('click', () => {
+    if (selectedMarker === -1 || !markers.length) return;
+    markers.splice(selectedMarker, 1);
+    selectedMarker = markers.length ? Math.min(selectedMarker, markers.length - 1) : -1;
+    renderMarkersChips();
+  });
+
+  document.getElementById('presetGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-preset]');
+    if (!btn) return;
+    document.querySelectorAll('#presetGroup button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    points = presets[btn.dataset.preset].map(p => ({ ...p }));
+    selectedPtIdx = -1;
+  });
+
+  document.getElementById('ratioGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-ratio]');
+    if (!btn) return;
+    document.querySelectorAll('#ratioGroup button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedRatio = btn.dataset.ratio;
+    setCanvasSize();
+  });
+
+  blurAmt.addEventListener('input', () => { blurAmtLabel.textContent = blurAmt.value + '%'; });
+  blurSamples.addEventListener('input', () => { blurSamplesLabel.textContent = blurSamples.value; });
+
+  playBtn.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    playBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    if (!usingDemo) isPlaying ? video.play().catch(()=>{}) : video.pause();
+  });
+  demoBtn.addEventListener('click', () => { usingDemo = true; video.pause(); demoTime = 0; setCanvasSize(); });
+
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    video.src = URL.createObjectURL(f);
+    video.onloadedmetadata = () => { usingDemo = false; video.currentTime = 0; setCanvasSize(); statusText.textContent = `Załadowano: ${f.name}`; };
+  });
+
+  let recorder = null, chunks = [];
+  function stopExport() {
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    isExporting = false; exportBtn.disabled = false; exportBtn.textContent = 'Eksport';
+  }
+  exportBtn.addEventListener('click', () => {
+    if (typeof MediaRecorder === 'undefined') return;
+    chunks = [];
+    const stream = preview.captureStream(30);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    recorder = new MediaRecorder(stream, { mimeType: mime });
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      a.download = 'rampstudio-export.webm';
+      a.click();
+      statusText.textContent = 'Pobrano rampstudio-export.webm';
+    };
+    if (usingDemo) demoTime = 0; else video.currentTime = 0;
+    isExporting = true; isPlaying = true; playBtn.textContent = 'Pause';
+    exportBtn.disabled = true; exportBtn.textContent = 'Nagrywanie...';
+    recorder.start();
+    if (!usingDemo) video.play().catch(()=>{});
+  });
+
+  setCanvasSize();
+  renderMarkersChips();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

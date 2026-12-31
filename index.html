@@ -65,6 +65,7 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      touch-action: manipulation;
     }
     button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06101a; border: none; }
     button.mark-btn { background: rgba(255,77,79,.22); border-color: #ff4d4f; color: #ffe4e6; }
@@ -84,8 +85,9 @@
       gap: 8px;
     }
 
-    /* Mały pasek nad ekranem z pędzelkiem LUTs & Halation */
     .fx-topbar {
+      position: relative;
+      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -108,7 +110,7 @@
       flex-direction: column;
       gap: 10px;
       background: #101520;
-      border: 1.5px solid rgba(251,146,60,.45);
+      border: 1.5px solid rgba(251,146,60,.55);
       border-radius: 10px;
       padding: 10px;
     }
@@ -295,9 +297,9 @@
 </header>
 
 <div class="app">
-  <!-- MAŁY PASEK NAD EKRANEM: PĘDZELEK (LUTs + 4x HALATION) -->
+  <!-- PASEK NAD EKRANEM: PĘDZELEK (LUTs + 4x HALATION) -->
   <div class="fx-topbar">
-    <button id="fxToggleBtn" title="Otwórz LUTs i Halation">🖌 Kolor / Halation</button>
+    <button id="fxToggleBtn" type="button" aria-expanded="false" title="Otwórz LUTs i Halation">🖌 Kolor / Halation</button>
     <span class="fx-summary" id="fxSummary">LUT: Brak • Halation: Brak</span>
   </div>
 
@@ -308,12 +310,12 @@
         <strong id="lutNameLabel" style="color:var(--warm);">Brak</strong>
       </div>
       <div class="fx-grid" id="lutGroup">
-        <button data-lut="none" class="fx-active">Brak</button>
-        <button data-lut="tealOrange">Teal & Orange</button>
-        <button data-lut="film35">Film 35mm</button>
-        <button data-lut="moody">Moody</button>
-        <button data-lut="bwPunch">B&W Punch</button>
-        <button data-lut="cyber">Cyber Neon</button>
+        <button type="button" data-lut="none" class="fx-active">Brak</button>
+        <button type="button" data-lut="tealOrange">Teal & Orange</button>
+        <button type="button" data-lut="film35">Film 35mm</button>
+        <button type="button" data-lut="moody">Moody</button>
+        <button type="button" data-lut="bwPunch">B&W Punch</button>
+        <button type="button" data-lut="cyber">Cyber Neon</button>
       </div>
       <div class="slider-row" style="margin-top:6px;">
         <label>Siła LUT <span id="lutAmtLabel">80%</span></label>
@@ -327,11 +329,11 @@
         <strong id="halNameLabel" style="color:var(--warm);">Brak</strong>
       </div>
       <div class="fx-grid" id="halGroup">
-        <button data-hal="none" class="fx-active">Brak</button>
-        <button data-hal="warmRed">1. Warm Red</button>
-        <button data-hal="golden">2. Golden Glow</button>
-        <button data-hal="cyan">3. Cyan Dream</button>
-        <button data-hal="heavyCinema">4. Heavy Cinema</button>
+        <button type="button" data-hal="none" class="fx-active">Brak</button>
+        <button type="button" data-hal="warmRed">1. Warm Red</button>
+        <button type="button" data-hal="golden">2. Golden Glow</button>
+        <button type="button" data-hal="cyan">3. Cyan Dream</button>
+        <button type="button" data-hal="heavyCinema">4. Heavy Cinema</button>
       </div>
       <div class="slider-row" style="margin-top:6px;">
         <label>Moc Halation <span id="halAmtLabel">65%</span></label>
@@ -340,27 +342,27 @@
     </div>
   </div>
 
-  <!-- 1. EKRAN GŁÓWNY NA GÓRZE -->
+  <!-- 1. EKRAN GŁÓWNY -->
   <section class="viewer-card">
     <div class="stage">
       <canvas id="previewCanvas" width="720" height="1280"></canvas>
       <div class="hud" id="hud">1.00x • Normal Blur</div>
     </div>
     <div class="ratio-row" id="ratioGroup">
-      <button data-ratio="auto" class="active">Auto</button>
-      <button data-ratio="9:16">9:16</button>
-      <button data-ratio="1:1">1:1</button>
-      <button data-ratio="16:9">16:9</button>
+      <button type="button" data-ratio="auto" class="active">Auto</button>
+      <button type="button" data-ratio="9:16">9:16</button>
+      <button type="button" data-ratio="1:1">1:1</button>
+      <button type="button" data-ratio="16:9">16:9</button>
     </div>
   </section>
 
   <!-- 2. OŚ CZASU Z MARKERAMI -->
   <section class="timeline-card">
     <div class="transport">
-      <button id="playBtn">Play</button>
-      <button id="markBtn" class="mark-btn">+ Mark</button>
-      <button id="delMarkBtn">Usuń mark</button>
-      <button id="demoBtn">Demo</button>
+      <button type="button" id="playBtn">Play</button>
+      <button type="button" id="markBtn" class="mark-btn">+ Mark</button>
+      <button type="button" id="delMarkBtn">Usuń mark</button>
+      <button type="button" id="demoBtn">Demo</button>
       <span class="time-txt"><span id="curTime">0.00s</span> / <span id="durTime">4.00s</span></span>
     </div>
     <canvas id="timelineCanvas" width="680" height="76"></canvas>
@@ -370,8 +372,8 @@
   <!-- 3. PANEL Z ZAKŁADKAMI: SPEED RAMP / MOTION BLUR -->
   <section class="controls-card">
     <div class="tab-bar">
-      <button id="tabSpeedBtn" class="tab-speed-active">Speed Ramp</button>
-      <button id="tabBlurBtn">Motion Blur</button>
+      <button type="button" id="tabSpeedBtn" class="tab-speed-active">Speed Ramp</button>
+      <button type="button" id="tabBlurBtn">Motion Blur</button>
     </div>
 
     <div id="tabSpeedPanel" class="tab-panel visible">
@@ -380,17 +382,17 @@
         <strong id="speedLabel" style="color:var(--curve);font-size:14px;">1.00x</strong>
       </div>
       <div class="presets" id="presetGroup">
-        <button data-preset="normal" class="active">Normalny</button>
-        <button data-preset="montage">Montage</button>
-        <button data-preset="hero">Hero</button>
-        <button data-preset="bullet">Bullet</button>
-        <button data-preset="jump">Jump</button>
-        <button data-preset="flashIn">Flash In</button>
-        <button data-preset="flashOut">Flash Out</button>
+        <button type="button" data-preset="normal" class="active">Normalny</button>
+        <button type="button" data-preset="montage">Montage</button>
+        <button type="button" data-preset="hero">Hero</button>
+        <button type="button" data-preset="bullet">Bullet</button>
+        <button type="button" data-preset="jump">Jump</button>
+        <button type="button" data-preset="flashIn">Flash In</button>
+        <button type="button" data-preset="flashOut">Flash Out</button>
       </div>
       <div class="curve-tools">
-        <button id="addPtBtn">+ Punkt</button>
-        <button id="delPtBtn">Usuń punkt</button>
+        <button type="button" id="addPtBtn">+ Punkt</button>
+        <button type="button" id="delPtBtn">Usuń punkt</button>
         <span class="curve-hint">Przeciągaj <strong>lewo/prawo i góra/dół</strong></span>
       </div>
       <canvas id="curveCanvas" width="640" height="190"></canvas>
@@ -402,13 +404,13 @@
         <strong id="blurModeLabel" style="color:var(--blur);font-size:13px;">Normal</strong>
       </div>
       <div class="blur-tiers" id="blurTierGroup">
-        <button data-tier="normal" class="blur-active">1. Normal</button>
-        <button data-tier="medium">2. Medium</button>
-        <button data-tier="super">3. Super Blur</button>
+        <button type="button" data-tier="normal" class="blur-active">1. Normal</button>
+        <button type="button" data-tier="medium">2. Medium</button>
+        <button type="button" data-tier="super">3. Super Blur</button>
       </div>
       <div class="blur-tools">
-        <button id="addBlurMarkBtn" class="blur-btn">+ Blur Mark</button>
-        <button id="delBlurMarkBtn">Usuń blur</button>
+        <button type="button" id="addBlurMarkBtn" class="blur-btn">+ Blur Mark</button>
+        <button type="button" id="delBlurMarkBtn">Usuń blur</button>
         <span class="curve-hint">Oś czasu bluru</span>
       </div>
       <canvas id="blurTimelineCanvas" width="640" height="110"></canvas>
@@ -477,7 +479,6 @@
   const blurSamples = document.getElementById('blurSamples');
   const blurSamplesLabel = document.getElementById('blurSamplesLabel');
 
-  // Definicje LUTs (filtry + lekki tint)
   const LUTS = {
     none:       { name: 'Brak',          filter: 'none', tint: null, alpha: 0 },
     tealOrange: { name: 'Teal & Orange', filter: 'contrast(1.16) saturate(1.22)', tint: 'rgba(255,130,50,0.22)', mode: 'overlay', shadowTint: 'rgba(0,130,150,0.20)' },
@@ -487,7 +488,6 @@
     cyber:      { name: 'Cyber Neon',    filter: 'contrast(1.20) saturate(1.42) hue-rotate(-14deg)', tint: 'rgba(180,40,255,0.22)', mode: 'screen' }
   };
 
-  // Definicje 4 typów Halation
   const HALATIONS = {
     none:        { name: 'Brak',         color: null, blur: 0, alpha: 0 },
     warmRed:     { name: 'Warm Red',     color: 'rgba(255,55,25,1)',  blur: 14, alpha: 0.48 },
@@ -510,9 +510,18 @@
     fxSummary.textContent = `LUT: ${lName} • Halation: ${hName}`;
   }
 
-  fxToggleBtn.addEventListener('click', () => {
-    fxDrawer.classList.toggle('open');
-    fxToggleBtn.classList.toggle('fx-active', fxDrawer.classList.contains('open'));
+  function setFxDrawerOpen(open) {
+    fxDrawer.classList.toggle('open', open);
+    fxDrawer.style.display = open ? 'flex' : 'none';
+    fxToggleBtn.classList.toggle('fx-active', open);
+    fxToggleBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  fxToggleBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const nextState = !fxDrawer.classList.contains('open');
+    setFxDrawerOpen(nextState);
   });
 
   document.getElementById('lutGroup').addEventListener('click', (e) => {
@@ -692,6 +701,7 @@
     const dur = getDuration();
     markers.forEach((m, idx) => {
       const chip = document.createElement('button');
+      chip.type = 'button';
       chip.className = 'marker-chip' + (idx === selectedMarker ? ' selected' : '');
       chip.textContent = `M${idx + 1} • ${(m.t * dur).toFixed(2)}s`;
       chip.addEventListener('click', () => {
@@ -786,126 +796,4 @@
 
     markers.forEach((m, i) => {
       const mx = 14 + m.t * (w - 28);
-      drawMarkerOverlay(bCtx, mx, h, `M${i + 1}`, i === selectedMarker);
-    });
-  }
-
-  function drawCurve(normT) {
-    const w = curveCanvas.width, h = curveCanvas.height;
-    cCtx.clearRect(0, 0, w, h);
-
-    cCtx.font = 'bold 13px sans-serif';
-    cCtx.fillStyle = '#cbd5e1';
-    [0.5, 1.0, 2.0, 3.0, 4.0].forEach(v => {
-      const y = speedToY(v);
-      cCtx.strokeStyle = v === 1.0 ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.14)';
-      cCtx.lineWidth = v === 1.0 ? 2 : 1.2;
-      cCtx.beginPath(); cCtx.moveTo(PAD_X, y); cCtx.lineTo(w - PAD_X, y); cCtx.stroke();
-      cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 4);
-    });
-
-    const yBase = speedToY(1.0);
-    cCtx.beginPath();
-    cCtx.moveTo(tToX(0), yBase);
-    for (let i = 0; i <= 140; i++) {
-      const tn = i / 140;
-      cCtx.lineTo(tToX(tn), speedToY(sampleSpeed(tn)));
-    }
-    cCtx.lineTo(tToX(1), yBase);
-    cCtx.closePath();
-    cCtx.fillStyle = 'rgba(255, 77, 79, 0.22)';
-    cCtx.fill();
-
-    cCtx.beginPath();
-    for (let i = 0; i <= 140; i++) {
-      const tn = i / 140;
-      const x = tToX(tn), y = speedToY(sampleSpeed(tn));
-      i === 0 ? cCtx.moveTo(x, y) : cCtx.lineTo(x, y);
-    }
-    cCtx.strokeStyle = '#ff4d4f';
-    cCtx.lineWidth = 4;
-    cCtx.stroke();
-
-    const px = tToX(normT);
-    cCtx.strokeStyle = '#38bdf8';
-    cCtx.lineWidth = 2.5;
-    cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
-
-    markers.forEach((m, i) => {
-      const mx = tToX(m.t);
-      drawMarkerOverlay(cCtx, mx, h, `M${i + 1}`, i === selectedMarker);
-    });
-
-    points.forEach((p, i) => {
-      const x = tToX(p.t), y = speedToY(p.s);
-      const active = (i === dragCurveIdx || i === selectedPtIdx);
-      cCtx.beginPath();
-      cCtx.arc(x, y, active ? 13 : 10, 0, Math.PI * 2);
-      cCtx.fillStyle = active ? '#ff4d4f' : '#ffffff';
-      cCtx.fill();
-      cCtx.lineWidth = 3;
-      cCtx.strokeStyle = active ? '#ffffff' : '#ff4d4f';
-      cCtx.stroke();
-    });
-  }
-
-  function drawCover(ctx, src, sw, sh, dw, dh) {
-    const sr = sw / sh, dr = dw / dh;
-    let rw = dw, rh = dh, ox = 0, oy = 0;
-    if (sr > dr) { rw = dh * sr; ox = (dw - rw) / 2; }
-    else { rh = dw / sr; oy = (dh - rh) / 2; }
-    ctx.drawImage(src, ox, oy, rw, rh);
-  }
-
-  function renderDemo(ctx, w, h, t) {
-    const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-
-    const a = (t % demoDuration) / demoDuration * Math.PI * 2;
-    const cx = w / 2 + Math.sin(a * 2) * (w * 0.28);
-    const cy = h / 2 + Math.cos(a) * (h * 0.28);
-    ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.08, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff'; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.05, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8'; ctx.fill();
-  }
-
-  function captureFrame() {
-    const off = document.createElement('canvas');
-    off.width = preview.width; off.height = preview.height;
-    const oCtx = off.getContext('2d');
-    if (usingDemo) renderDemo(oCtx, off.width, off.height, demoTime);
-    else if (video.readyState >= 2) drawCover(oCtx, video, video.videoWidth, video.videoHeight, off.width, off.height);
-    return off;
-  }
-
-  function applyLutAndHalation() {
-    const w = preview.width, h = preview.height;
-    const lut = LUTS[activeLut];
-    const lutStrength = parseInt(lutAmt.value, 10) / 100;
-
-    // 1. Tint LUT (overlay / soft-light / multiply / screen)
-    if (lut && lutStrength > 0.01) {
-      if (lut.shadowTint) {
-        pCtx.save();
-        pCtx.globalCompositeOperation = 'soft-light';
-        pCtx.globalAlpha = lutStrength;
-        pCtx.fillStyle = lut.shadowTint;
-        pCtx.fillRect(0, 0, w, h);
-        pCtx.restore();
-      }
-      if (lut.tint) {
-        pCtx.save();
-        pCtx.globalCompositeOperation = lut.mode || 'overlay';
-        pCtx.globalAlpha = lutStrength;
-        pCtx.fillStyle = lut.tint;
-        pCtx.fillRect(0, 0, w, h);
-        pCtx.restore();
-      }
-    }
-
-    // 2. Halation (4 typy poświaty filmowej)
-    const hal = HALATIONS[activeHal];
-    const halStrength = parseInt(halAmt.value, 10) / 100;
-    if (hal && hal.color && hal
+      drawMarkerOverlay(bCtx

@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>RampStudio — Speed Ramp & Motion Blur</title>
+  <title>RampStudio — Mobile Timeline & Speed Ramp</title>
   <style>
     :root {
-      --bg: #0b0d10;
-      --panel: #14181f;
-      --panel-2: #1c222b;
-      --border: #2a323f;
-      --text: #eef2f6;
-      --muted: #93a0b2;
+      --bg: #0b0d11;
+      --panel: #141821;
+      --panel-2: #1c2230;
+      --border: #2b3447;
+      --text: #eef2f8;
+      --muted: #9aa7bd;
       --accent: #38bdf8;
       --accent-2: #818cf8;
-      --danger: #f87171;
+      --marker: #ef4444;
       --ok: #34d399;
     }
 
@@ -30,311 +30,241 @@
     }
 
     header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      gap: 8px;
+      padding: 10px 14px;
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      font-size: 16px;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
     .dot {
       width: 10px; height: 10px; border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      box-shadow: 0 0 12px var(--accent);
     }
-    .header-actions { display: flex; gap: 8px; }
+    .actions { display: flex; gap: 8px; }
 
     button, .btn-label {
       appearance: none;
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: 0.15s ease;
+      gap: 5px;
     }
-    button:hover, .btn-label:hover { border-color: var(--accent); }
-    button.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06101a;
-      border: none;
-    }
-    button.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #071019; border: none; }
+    button.mark-btn { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.65); color: #fecaca; }
+    button.active { border-color: var(--accent); background: rgba(56,189,248,.16); color: var(--accent); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
 
-    main {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1fr 360px;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1400px;
+    .app {
       width: 100%;
+      max-width: 680px;
       margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    @media (max-width: 900px) {
-      main {
-        grid-template-columns: 1fr;
-        padding: 10px;
-      }
-    }
-
-    .stage-wrap {
+    /* 1. GÓRA: Ekran główny */
+    .viewer-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 44vh;
+      min-height: 230px;
+      background: #05070a;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas#previewCanvas { max-width: 100%; max-height: 100%; display: block; }
+    .hud {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(0,0,0,.7); border: 1px solid rgba(255,255,255,.14);
+      padding: 4px 8px; border-radius: 8px; font-size: 12px; font-variant-numeric: tabular-nums;
+    }
+    .ratio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .ratio-row button { padding: 6px; }
+
+    /* 2. ŚRODEK: Oś czasu z markerami */
+    .timeline-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .time-txt { margin-left: auto; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    canvas#timelineCanvas {
+      width: 100%;
+      height: 92px;
+      border-radius: 10px;
+      background: #0a0e16;
+      border: 1px solid #222b3d;
+      touch-action: none;
+      display: block;
+      cursor: pointer;
+    }
+    .marker-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 24px;
+    }
+    .marker-chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      background: rgba(239,68,68,.14);
+      border: 1px solid rgba(239,68,68,.45);
+      color: #fecaca;
+      cursor: pointer;
+    }
+    .marker-chip.selected { border-color: #fff; background: rgba(239,68,68,.35); }
+
+    /* 3. DÓŁ: Sterowniki (Speed Ramp + Motion Blur) */
+    .controls-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-
-    .canvas-box {
-      position: relative;
-      width: 100%;
-      min-height: 300px;
-      max-height: 62vh;
-      background: #050709;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      border: 1px solid #1d2430;
+    .section-title {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted);
+      margin-bottom: 6px;
     }
-
-    canvas#previewCanvas {
-      max-width: 100%;
-      max-height: 62vh;
-      width: auto;
-      height: auto;
-      display: block;
-      background: #000;
-    }
-
-    .badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(0, 0, 0, 0.65);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: var(--text);
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-variant-numeric: tabular-nums;
-      backdrop-filter: blur(6px);
-    }
-
-    .transport {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .timeline-wrap {
-      flex: 1;
-      min-width: 180px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    .time-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .controls {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .section {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 14px;
-    }
-    .section:last-child { border-bottom: none; padding-bottom: 0; }
-    .section h3 {
-      margin: 0 0 10px 0;
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .ratio-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .preset-grid button, .ratio-grid button {
-      padding: 7px 6px;
-      font-size: 12px;
-    }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    @media (max-width: 440px) { .presets { grid-template-columns: repeat(3, 1fr); } }
+    .presets button { padding: 7px 6px; }
 
     canvas#curveCanvas {
       width: 100%;
-      height: 150px;
-      background: #0b0e13;
-      border: 1px solid var(--border);
+      height: 140px;
       border-radius: 10px;
+      background: #0a0e16;
+      border: 1px solid #222b3d;
       touch-action: none;
-      cursor: crosshair;
       display: block;
+      cursor: crosshair;
     }
 
-    .slider-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 10px;
-    }
-    .slider-row label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .slider-row label span {
-      color: var(--text);
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .hint {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.4;
-      margin-top: 6px;
-    }
-    .status {
-      font-size: 12px;
-      color: var(--ok);
-      min-height: 16px;
-    }
-    input[type="file"] { display: none; }
-    video#srcVideo { display: none; }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-row label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .slider-row span { color: var(--text); font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .status { font-size: 12px; color: var(--ok); min-height: 16px; }
+    input[type="file"], video { display: none; }
   </style>
 </head>
 <body>
 
 <header>
-  <div class="brand">
-    <div class="dot"></div>
-    <span>RampStudio</span>
-  </div>
-  <div class="header-actions">
-    <label class="btn-label" for="fileInput">Wgraj wideo</label>
+  <div class="brand"><span class="dot"></span>RampStudio</div>
+  <div class="actions">
+    <label class="btn-label" for="fileInput">Wgraj</label>
     <input id="fileInput" type="file" accept="video/*" />
-    <button id="exportBtn" class="primary">Eksport WebM</button>
+    <button id="exportBtn" class="primary">Eksport</button>
   </div>
 </header>
 
-<main>
-  <section class="stage-wrap">
-    <div class="canvas-box">
+<div class="app">
+  <!-- 1. EKRAN GŁÓWNY NA GÓRZE -->
+  <section class="viewer-card">
+    <div class="stage">
       <canvas id="previewCanvas" width="720" height="1280"></canvas>
-      <div class="badge" id="hudBadge">1.00x • 9:16</div>
+      <div class="hud" id="hud">1.00x • 9:16</div>
     </div>
-
-    <div class="transport">
-      <button id="playBtn">Play</button>
-      <button id="demoBtn">Tryb Demo</button>
-      <div class="timeline-wrap">
-        <input id="seekBar" type="range" min="0" max="1000" value="0" />
-        <div class="time-row">
-          <span id="curTime">0.00s</span>
-          <span id="durTime">4.00s</span>
-        </div>
-      </div>
+    <div class="ratio-row" id="ratioGroup">
+      <button data-ratio="auto" class="active">Auto</button>
+      <button data-ratio="9:16">9:16</button>
+      <button data-ratio="1:1">1:1</button>
+      <button data-ratio="16:9">16:9</button>
     </div>
-    <div class="status" id="statusText">Gotowy. Wgraj wideo z telefonu albo przetestuj w trybie Demo.</div>
   </section>
 
-  <aside class="controls">
-    <div class="section">
-      <h3>Proporcje kadru</h3>
-      <div class="ratio-grid" id="ratioGroup">
-        <button data-ratio="auto" class="active">Auto</button>
-        <button data-ratio="9:16">9:16</button>
-        <button data-ratio="1:1">1:1</button>
-        <button data-ratio="16:9">16:9</button>
-      </div>
+  <!-- 2. OŚ CZASU Z MARKERAMI POD EKRANEM -->
+  <section class="timeline-card">
+    <div class="transport">
+      <button id="playBtn">Play</button>
+      <button id="markBtn" class="mark-btn">+ Mark</button>
+      <button id="delMarkBtn">Usuń mark</button>
+      <button id="demoBtn">Demo</button>
+      <span class="time-txt"><span id="curTime">0.00s</span> / <span id="durTime">4.00s</span></span>
     </div>
+    <canvas id="timelineCanvas" width="680" height="92"></canvas>
+    <div class="marker-list" id="markerList"></div>
+  </section>
 
-    <div class="section">
-      <h3>Speed Ramp <span id="curveVal" style="color:var(--accent)">1.00x</span></h3>
-      <div class="preset-grid" id="presetGroup">
+  <!-- 3. STEROWNIKI NA DOLE -->
+  <section class="controls-card">
+    <div>
+      <div class="section-title">
+        <span>Speed Ramp</span>
+        <strong id="speedLabel" style="color:var(--accent)">1.00x</strong>
+      </div>
+      <div class="presets" id="presetGroup">
         <button data-preset="normal" class="active">Normalny</button>
         <button data-preset="montage">Montage</button>
-        <button data-preset="bullet">Bullet</button>
         <button data-preset="hero">Hero</button>
-        <button data-preset="flash">Flash In</button>
-        <button data-preset="slow">Slow 0.4x</button>
+        <button data-preset="bullet">Bullet</button>
+        <button data-preset="jump">Jump</button>
+        <button data-preset="flashIn">Flash In</button>
+        <button data-preset="flashOut">Flash Out</button>
       </div>
-      <canvas id="curveCanvas" width="320" height="150"></canvas>
-      <div class="hint">Przeciągaj punkty góra/dół (0.2x – 4.0x), aby ustawić krzywą prędkości.</div>
+      <canvas id="curveCanvas" width="640" height="140"></canvas>
     </div>
 
-    <div class="section">
-      <h3>Motion Blur</h3>
+    <div>
+      <div class="section-title"><span>Motion Blur</span></div>
       <div class="slider-row">
-        <label>Intensywność <span id="blurAmtLabel">45%</span></label>
-        <input id="blurAmt" type="range" min="0" max="100" value="45" />
+        <label>Intensywność <span id="blurAmtLabel">50%</span></label>
+        <input id="blurAmt" type="range" min="0" max="100" value="50" />
       </div>
       <div class="slider-row">
-        <label>Liczba próbek (smuga) <span id="blurSamplesLabel">4</span></label>
-        <input id="blurSamples" type="range" min="1" max="8" value="4" />
+        <label>Liczba próbek <span id="blurSamplesLabel">5</span></label>
+        <input id="blurSamples" type="range" min="1" max="8" value="5" />
       </div>
-      <div class="hint">Miesza poprzednie klatki (frame blending) — im wyższa wartość, tym gładsze rozmycie ruchu.</div>
     </div>
-  </aside>
-</main>
+
+    <div class="status" id="statusText">Gotowy. Wgraj wideo lub użyj Demo.</div>
+  </section>
+</div>
 
 <video id="srcVideo" playsinline muted crossorigin="anonymous"></video>
 
@@ -342,27 +272,43 @@
 (() => {
   const preview = document.getElementById('previewCanvas');
   const pCtx = preview.getContext('2d');
+  const tlCanvas = document.getElementById('timelineCanvas');
+  const tCtx = tlCanvas.getContext('2d');
   const curveCanvas = document.getElementById('curveCanvas');
   const cCtx = curveCanvas.getContext('2d');
   const video = document.getElementById('srcVideo');
 
   const fileInput = document.getElementById('fileInput');
   const playBtn = document.getElementById('playBtn');
+  const markBtn = document.getElementById('markBtn');
+  const delMarkBtn = document.getElementById('delMarkBtn');
   const demoBtn = document.getElementById('demoBtn');
   const exportBtn = document.getElementById('exportBtn');
-  const seekBar = document.getElementById('seekBar');
+  const markerList = document.getElementById('markerList');
   const curTimeEl = document.getElementById('curTime');
   const durTimeEl = document.getElementById('durTime');
-  const hudBadge = document.getElementById('hudBadge');
-  const curveValEl = document.getElementById('curveVal');
+  const hud = document.getElementById('hud');
+  const speedLabel = document.getElementById('speedLabel');
   const statusText = document.getElementById('statusText');
   const blurAmt = document.getElementById('blurAmt');
   const blurAmtLabel = document.getElementById('blurAmtLabel');
   const blurSamples = document.getElementById('blurSamples');
   const blurSamplesLabel = document.getElementById('blurSamplesLabel');
 
-  const MIN_SPEED = 0.2;
-  const MAX_SPEED = 4.0;
+  const MIN_SPEED = 0.2, MAX_SPEED = 4.0;
+  const presets = {
+    normal:   [1.0, 1.0, 1.0, 1.0, 1.0],
+    montage:  [2.8, 0.5, 0.4, 2.6, 1.0],
+    hero:     [0.5, 0.35, 2.7, 0.45, 0.6],
+    bullet:   [1.8, 1.2, 0.25, 1.2, 1.8],
+    jump:     [0.8, 3.6, 0.6, 3.2, 1.0],
+    flashIn:  [3.8, 2.4, 1.0, 0.7, 1.0],
+    flashOut: [1.0, 0.7, 1.0, 2.6, 3.8]
+  };
+
+  let points = [...presets.normal];
+  let markers = []; // { t: 0..1, speed: number }
+  let selectedMarker = -1;
 
   let usingDemo = true;
   let demoDuration = 4.0;
@@ -373,209 +319,200 @@
   let selectedRatio = 'auto';
   let frameHistory = [];
 
-  const presets = {
-    normal:  [1.0, 1.0, 1.0, 1.0, 1.0],
-    montage: [2.8, 0.5, 0.4, 2.5, 1.0],
-    bullet:  [1.8, 1.2, 0.25, 1.2, 1.8],
-    hero:    [0.5, 0.35, 2.6, 0.4, 0.6],
-    flash:   [3.6, 2.2, 0.8, 0.6, 1.0],
-    slow:    [0.4, 0.4, 0.4, 0.4, 0.4]
-  };
-  let points = [...presets.normal];
-  let dragIndex = -1;
+  let dragCurveIdx = -1;
+  let dragMode = null; // 'scrub' | 'marker'
+
+  const getDuration = () => usingDemo ? demoDuration : (video.duration || 1);
+  const getCurrentTime = () => usingDemo ? demoTime : (video.currentTime || 0);
+
+  function seekToNorm(n) {
+    const c = Math.max(0, Math.min(1, n));
+    if (usingDemo) demoTime = c * demoDuration;
+    else if (video.duration) video.currentTime = c * video.duration;
+  }
 
   function setCanvasSize() {
     let w = 720, h = 1280;
     if (selectedRatio === '9:16') { w = 720; h = 1280; }
     else if (selectedRatio === '1:1') { w = 900; h = 900; }
     else if (selectedRatio === '16:9') { w = 1280; h = 720; }
-    else {
-      if (!usingDemo && video.videoWidth && video.videoHeight) {
-        const aspect = video.videoWidth / video.videoHeight;
-        if (aspect >= 1) {
-          w = Math.min(1280, video.videoWidth);
-          h = Math.round(w / aspect);
-        } else {
-          h = Math.min(1280, video.videoHeight);
-          w = Math.round(h * aspect);
-        }
-      } else {
-        w = 720; h = 1280;
-      }
+    else if (!usingDemo && video.videoWidth && video.videoHeight) {
+      const ar = video.videoWidth / video.videoHeight;
+      if (ar >= 1) { w = Math.min(1280, video.videoWidth); h = Math.round(w / ar); }
+      else { h = Math.min(1280, video.videoHeight); w = Math.round(h * ar); }
     }
     preview.width = w;
     preview.height = h;
     frameHistory = [];
   }
 
-  function getDuration() {
-    return usingDemo ? demoDuration : (video.duration || 1);
-  }
-
-  function getCurrentTime() {
-    return usingDemo ? demoTime : (video.currentTime || 0);
-  }
-
   function sampleSpeed(normT) {
-    const clamped = Math.max(0, Math.min(1, normT));
+    const t = Math.max(0, Math.min(1, normT));
     const segs = points.length - 1;
-    const pos = clamped * segs;
+    const pos = t * segs;
     const idx = Math.min(segs - 1, Math.floor(pos));
     const frac = pos - idx;
-    const s = points[idx] + (points[idx + 1] - points[idx]) * frac;
+    let s = points[idx] + (points[idx + 1] - points[idx]) * frac;
+
+    // Delikatny wpływ najbliższego markera (jeśli użytkownik ustawił przy nim prędkość)
+    for (const m of markers) {
+      const dist = Math.abs(m.t - t);
+      if (dist < 0.08) {
+        const w = 1 - dist / 0.08;
+        s = s * (1 - w * 0.65) + m.speed * (w * 0.65);
+      }
+    }
     return Math.max(MIN_SPEED, Math.min(MAX_SPEED, s));
   }
 
-  function speedToY(speed) {
-    const h = curveCanvas.height - 20;
-    const n = (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED);
-    return 10 + (1 - n) * h;
+  function renderMarkersChips() {
+    markerList.innerHTML = '';
+    const dur = getDuration();
+    markers.forEach((m, idx) => {
+      const chip = document.createElement('button');
+      chip.className = 'marker-chip' + (idx === selectedMarker ? ' selected' : '');
+      chip.textContent = `M${idx + 1} • ${(m.t * dur).toFixed(2)}s (${m.speed.toFixed(1)}x)`;
+      chip.addEventListener('click', () => {
+        selectedMarker = idx;
+        seekToNorm(m.t);
+        renderMarkersChips();
+      });
+      markerList.appendChild(chip);
+    });
   }
 
+  function speedToY(sp) {
+    const h = curveCanvas.height - 20;
+    return 10 + (1 - (sp - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)) * h;
+  }
   function yToSpeed(y) {
     const h = curveCanvas.height - 20;
     const n = 1 - Math.max(0, Math.min(1, (y - 10) / h));
     return MIN_SPEED + n * (MAX_SPEED - MIN_SPEED);
   }
 
-  function drawCurve(normT = 0) {
-    const w = curveCanvas.width;
-    const h = curveCanvas.height;
-    cCtx.clearRect(0, 0, w, h);
+  function drawTimeline(normT) {
+    const w = tlCanvas.width, h = tlCanvas.height;
+    tCtx.clearRect(0, 0, w, h);
 
-    // Siatka
-    cCtx.strokeStyle = 'rgba(255,255,255,0.08)';
-    cCtx.lineWidth = 1;
-    [0.5, 1.0, 2.0, 3.0].forEach(val => {
-      const y = speedToY(val);
-      cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(w, y); cCtx.stroke();
-      cCtx.fillStyle = '#6f7c8f';
-      cCtx.font = '10px sans-serif';
-      cCtx.fillText(val.toFixed(1) + 'x', 4, y - 3);
+    // Pasek klipu (jak na osi czasu)
+    tCtx.fillStyle = '#182235';
+    tCtx.fillRect(12, 26, w - 24, 44);
+    tCtx.strokeStyle = '#334155';
+    tCtx.strokeRect(12, 26, w - 24, 44);
+
+    // Markery (czerwone znaczniki na linii czasu)
+    markers.forEach((m, i) => {
+      const x = 12 + m.t * (w - 24);
+      tCtx.strokeStyle = i === selectedMarker ? '#ffffff' : '#ef4444';
+      tCtx.lineWidth = 2;
+      tCtx.beginPath(); tCtx.moveTo(x, 12); tCtx.lineTo(x, h - 10); tCtx.stroke();
+
+      tCtx.beginPath();
+      tCtx.arc(x, 22, i === selectedMarker ? 7 : 5.5, 0, Math.PI * 2);
+      tCtx.fillStyle = '#ef4444';
+      tCtx.fill();
+      tCtx.strokeStyle = '#fff';
+      tCtx.lineWidth = 1.5;
+      tCtx.stroke();
     });
 
-    // Krzywa
+    // Playhead
+    const px = 12 + normT * (w - 24);
+    tCtx.strokeStyle = '#38bdf8';
+    tCtx.lineWidth = 2.5;
+    tCtx.beginPath(); tCtx.moveTo(px, 6); tCtx.lineTo(px, h - 6); tCtx.stroke();
+  }
+
+  function drawCurve(normT) {
+    const w = curveCanvas.width, h = curveCanvas.height;
+    cCtx.clearRect(0, 0, w, h);
+
+    cCtx.strokeStyle = 'rgba(255,255,255,.08)';
+    [0.5, 1, 2, 3].forEach(v => {
+      const y = speedToY(v);
+      cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(w, y); cCtx.stroke();
+    });
+
+    // Piony markerów również na krzywej
+    markers.forEach((m) => {
+      const mx = m.t * (w - 20) + 10;
+      cCtx.strokeStyle = 'rgba(239,68,68,.55)';
+      cCtx.setLineDash([4, 3]);
+      cCtx.beginPath(); cCtx.moveTo(mx, 0); cCtx.lineTo(mx, h); cCtx.stroke();
+      cCtx.setLineDash([]);
+    });
+
     cCtx.beginPath();
     points.forEach((p, i) => {
       const x = (i / (points.length - 1)) * (w - 20) + 10;
       const y = speedToY(p);
-      if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+      i === 0 ? cCtx.moveTo(x, y) : cCtx.lineTo(x, y);
     });
     cCtx.strokeStyle = '#38bdf8';
     cCtx.lineWidth = 2.5;
     cCtx.stroke();
 
-    // Playhead
     const px = normT * (w - 20) + 10;
-    cCtx.strokeStyle = 'rgba(255,255,255,0.35)';
-    cCtx.lineWidth = 1.5;
+    cCtx.strokeStyle = 'rgba(255,255,255,.4)';
     cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
 
-    // Punkty
     points.forEach((p, i) => {
       const x = (i / (points.length - 1)) * (w - 20) + 10;
       const y = speedToY(p);
-      cCtx.beginPath();
-      cCtx.arc(x, y, 7, 0, Math.PI * 2);
-      cCtx.fillStyle = i === dragIndex ? '#818cf8' : '#38bdf8';
+      cCtx.beginPath(); cCtx.arc(x, y, 7, 0, Math.PI * 2);
+      cCtx.fillStyle = i === dragCurveIdx ? '#818cf8' : '#38bdf8';
       cCtx.fill();
-      cCtx.strokeStyle = '#0b0e13';
-      cCtx.lineWidth = 2;
-      cCtx.stroke();
     });
   }
 
   function drawCover(ctx, src, sw, sh, dw, dh) {
-    const srcRatio = sw / sh;
-    const dstRatio = dw / dh;
+    const sr = sw / sh, dr = dw / dh;
     let rw = dw, rh = dh, ox = 0, oy = 0;
-    if (srcRatio > dstRatio) {
-      rw = dh * srcRatio;
-      ox = (dw - rw) / 2;
-    } else {
-      rh = dw / srcRatio;
-      oy = (dh - rh) / 2;
-    }
+    if (sr > dr) { rw = dh * sr; ox = (dw - rw) / 2; }
+    else { rh = dw / sr; oy = (dh - rh) / 2; }
     ctx.drawImage(src, ox, oy, rw, rh);
   }
 
-  function renderDemoFrame(ctx, w, h, t) {
-    const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, '#0f172a');
-    grad.addColorStop(1, '#1e293b');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+  function renderDemo(ctx, w, h, t) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 
-    // Siatka tła
-    ctx.strokeStyle = 'rgba(56,189,248,0.12)';
-    ctx.lineWidth = 2;
-    const step = Math.min(w, h) / 10;
-    for (let x = 0; x < w; x += step) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 0; y < h; y += step) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
-
-    // Poruszający się obiekt
-    const norm = (t % demoDuration) / demoDuration;
-    const angle = norm * Math.PI * 2;
-    const cx = w / 2 + Math.sin(angle * 2) * (w * 0.28);
-    const cy = h / 2 + Math.cos(angle) * (h * 0.30);
-    const r = Math.min(w, h) * 0.08;
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#38bdf8';
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `bold ${Math.round(Math.min(w, h) * 0.05)}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.fillText('RAMP STUDIO DEMO', w / 2, h * 0.14);
+    const a = (t % demoDuration) / demoDuration * Math.PI * 2;
+    const cx = w / 2 + Math.sin(a * 2) * (w * 0.28);
+    const cy = h / 2 + Math.cos(a) * (h * 0.28);
+    ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * 0.08, 0, Math.PI * 2);
+    ctx.fillStyle = '#38bdf8'; ctx.fill();
   }
 
-  function captureFrameToBuffer() {
+  function captureFrame() {
     const off = document.createElement('canvas');
-    off.width = preview.width;
-    off.height = preview.height;
+    off.width = preview.width; off.height = preview.height;
     const oCtx = off.getContext('2d');
-    if (usingDemo) {
-      renderDemoFrame(oCtx, off.width, off.height, demoTime);
-    } else if (video.readyState >= 2) {
-      drawCover(oCtx, video, video.videoWidth, video.videoHeight, off.width, off.height);
-    }
+    if (usingDemo) renderDemo(oCtx, off.width, off.height, demoTime);
+    else if (video.readyState >= 2) drawCover(oCtx, video, video.videoWidth, video.videoHeight, off.width, off.height);
     return off;
   }
 
   function render() {
-    const dur = getDuration();
-    const t = getCurrentTime();
-    const normT = dur > 0 ? t / dur : 0;
-    const speed = sampleSpeed(normT);
+    const dur = getDuration(), t = getCurrentTime(), normT = dur > 0 ? t / dur : 0;
+    const sp = sampleSpeed(normT);
+    if (!usingDemo) video.playbackRate = sp;
 
-    if (!usingDemo) video.playbackRate = speed;
-
-    const current = captureFrameToBuffer();
+    const snap = captureFrame();
     const samples = parseInt(blurSamples.value, 10);
-    const amount = parseInt(blurAmt.value, 10) / 100;
+    const amt = parseInt(blurAmt.value, 10) / 100;
 
-    frameHistory.push(current);
-    while (frameHistory.length > Math.max(1, samples)) {
-      frameHistory.shift();
-    }
+    frameHistory.push(snap);
+    while (frameHistory.length > Math.max(1, samples)) frameHistory.shift();
 
     pCtx.clearRect(0, 0, preview.width, preview.height);
-    if (amount <= 0 || frameHistory.length <= 1) {
-      pCtx.drawImage(current, 0, 0);
-    } else {
-      // Podstawa
-      pCtx.globalAlpha = 1;
-      pCtx.drawImage(frameHistory[frameHistory.length - 1], 0, 0);
-      // Mieszanie poprzednich klatek
+    pCtx.globalAlpha = 1;
+    pCtx.drawImage(frameHistory[frameHistory.length - 1], 0, 0);
+    if (amt > 0 && frameHistory.length > 1) {
       for (let i = 0; i < frameHistory.length - 1; i++) {
-        const w = ((i + 1) / frameHistory.length) * amount * 0.65;
-        pCtx.globalAlpha = w;
+        pCtx.globalAlpha = ((i + 1) / frameHistory.length) * amt * 0.65;
         pCtx.drawImage(frameHistory[i], 0, 0);
       }
       pCtx.globalAlpha = 1;
@@ -583,9 +520,9 @@
 
     curTimeEl.textContent = t.toFixed(2) + 's';
     durTimeEl.textContent = dur.toFixed(2) + 's';
-    seekBar.value = Math.round(normT * 1000);
-    curveValEl.textContent = speed.toFixed(2) + 'x';
-    hudBadge.textContent = `${speed.toFixed(2)}x • ${preview.width}×${preview.height}`;
+    speedLabel.textContent = sp.toFixed(2) + 'x';
+    hud.textContent = `${sp.toFixed(2)}x • ${preview.width}×${preview.height}`;
+    drawTimeline(normT);
     drawCurve(normT);
   }
 
@@ -593,55 +530,99 @@
     if (!lastTs) lastTs = ts;
     const dt = (ts - lastTs) / 1000;
     lastTs = ts;
-
     if (isPlaying) {
       if (usingDemo) {
-        const speed = sampleSpeed(demoTime / demoDuration);
-        demoTime += dt * speed;
-        if (demoTime >= demoDuration) {
-          demoTime = 0;
-          if (isExporting) stopExport();
-        }
+        demoTime += dt * sampleSpeed(demoTime / demoDuration);
+        if (demoTime >= demoDuration) { demoTime = 0; if (isExporting) stopExport(); }
       } else if (video.ended) {
-        isPlaying = false;
-        playBtn.textContent = 'Play';
-        if (isExporting) stopExport();
+        isPlaying = false; playBtn.textContent = 'Play'; if (isExporting) stopExport();
       }
     }
     render();
     requestAnimationFrame(loop);
   }
 
-  // Obsługa krzywej
-  function getPointerIndex(e) {
-    const rect = curveCanvas.getBoundingClientRect();
-    const x = ((e.clientX ?? e.touches[0].clientX) - rect.left) * (curveCanvas.width / rect.width);
+  // Oś czasu: przeciąganie markerów lub playheada
+  function tlPos(e) {
+    const r = tlCanvas.getBoundingClientRect();
+    const cx = e.clientX ?? e.touches[0].clientX;
+    return Math.max(0, Math.min(1, ((cx - r.left) / r.width)));
+  }
+
+  tlCanvas.addEventListener('pointerdown', (e) => {
+    tlCanvas.setPointerCapture(e.pointerId);
+    const n = tlPos(e);
+    let hit = -1, best = 0.03;
+    markers.forEach((m, i) => {
+      const d = Math.abs(m.t - n);
+      if (d < best) { best = d; hit = i; }
+    });
+    if (hit !== -1) {
+      selectedMarker = hit;
+      dragMode = 'marker';
+      renderMarkersChips();
+    } else {
+      dragMode = 'scrub';
+      seekToNorm(n);
+    }
+  });
+
+  tlCanvas.addEventListener('pointermove', (e) => {
+    if (!dragMode) return;
+    const n = tlPos(e);
+    if (dragMode === 'scrub') seekToNorm(n);
+    else if (dragMode === 'marker' && selectedMarker !== -1) {
+      markers[selectedMarker].t = n;
+      renderMarkersChips();
+    }
+  });
+
+  tlCanvas.addEventListener('pointerup', () => { dragMode = null; });
+
+  // Krzywa Speed Ramp
+  curveCanvas.addEventListener('pointerdown', (e) => {
+    const r = curveCanvas.getBoundingClientRect();
+    const x = ((e.clientX ?? e.touches[0].clientX) - r.left) * (curveCanvas.width / r.width);
     let best = 0, bestDist = Infinity;
     points.forEach((_, i) => {
       const px = (i / (points.length - 1)) * (curveCanvas.width - 20) + 10;
       const d = Math.abs(x - px);
-      if (d < bestDist) { bestDist = d; best = i; }
+      if (d < bestDist) { bestDist = d; dragCurveIdx = i; }
     });
-    return best;
-  }
-
-  function movePoint(e) {
-    if (dragIndex === -1) return;
-    const rect = curveCanvas.getBoundingClientRect();
-    const y = ((e.clientY ?? e.touches[0].clientY) - rect.top) * (curveCanvas.height / rect.height);
-    points[dragIndex] = yToSpeed(y);
-    drawCurve(getCurrentTime() / getDuration());
-  }
-
-  curveCanvas.addEventListener('pointerdown', (e) => {
-    dragIndex = getPointerIndex(e);
     curveCanvas.setPointerCapture(e.pointerId);
-    movePoint(e);
+    const y = ((e.clientY ?? e.touches[0].clientY) - r.top) * (curveCanvas.height / r.height);
+    points[dragCurveIdx] = yToSpeed(y);
   });
-  curveCanvas.addEventListener('pointermove', movePoint);
-  curveCanvas.addEventListener('pointerup', () => { dragIndex = -1; });
 
-  // Presety
+  curveCanvas.addEventListener('pointermove', (e) => {
+    if (dragCurveIdx === -1) return;
+    const r = curveCanvas.getBoundingClientRect();
+    const y = ((e.clientY ?? e.touches[0].clientY) - r.top) * (curveCanvas.height / r.height);
+    const sp = yToSpeed(y);
+    points[dragCurveIdx] = sp;
+    if (selectedMarker !== -1) {
+      markers[selectedMarker].speed = sp;
+      renderMarkersChips();
+    }
+  });
+  curveCanvas.addEventListener('pointerup', () => { dragCurveIdx = -1; });
+
+  markBtn.addEventListener('click', () => {
+    const n = Math.max(0, Math.min(1, getCurrentTime() / getDuration()));
+    markers.push({ t: n, speed: sampleSpeed(n) });
+    markers.sort((a, b) => a.t - b.t);
+    selectedMarker = markers.findIndex(m => Math.abs(m.t - n) < 0.002);
+    renderMarkersChips();
+    statusText.textContent = `Dodano marker M${selectedMarker + 1}.`;
+  });
+
+  delMarkBtn.addEventListener('click', () => {
+    if (selectedMarker === -1 || !markers.length) return;
+    markers.splice(selectedMarker, 1);
+    selectedMarker = markers.length ? Math.min(selectedMarker, markers.length - 1) : -1;
+    renderMarkersChips();
+  });
+
   document.getElementById('presetGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-preset]');
     if (!btn) return;
@@ -650,7 +631,6 @@
     points = [...presets[btn.dataset.preset]];
   });
 
-  // Proporcje
   document.getElementById('ratioGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-ratio]');
     if (!btn) return;
@@ -660,97 +640,59 @@
     setCanvasSize();
   });
 
-  // Suwaki blur
   blurAmt.addEventListener('input', () => blurAmtLabel.textContent = blurAmt.value + '%');
   blurSamples.addEventListener('input', () => blurSamplesLabel.textContent = blurSamples.value);
 
-  // Play / Pause
   playBtn.addEventListener('click', () => {
     isPlaying = !isPlaying;
     playBtn.textContent = isPlaying ? 'Pause' : 'Play';
-    if (!usingDemo) {
-      if (isPlaying) video.play().catch(() => {});
-      else video.pause();
-    }
+    if (!usingDemo) isPlaying ? video.play().catch(()=>{}) : video.pause();
   });
 
-  // Demo
   demoBtn.addEventListener('click', () => {
-    usingDemo = true;
-    video.pause();
-    demoTime = 0;
-    setCanvasSize();
+    usingDemo = true; video.pause(); demoTime = 0; setCanvasSize();
     statusText.textContent = 'Tryb Demo aktywny.';
   });
 
-  // Seek
-  seekBar.addEventListener('input', () => {
-    const norm = parseInt(seekBar.value, 10) / 1000;
-    if (usingDemo) demoTime = norm * demoDuration;
-    else if (video.duration) video.currentTime = norm * video.duration;
-  });
-
-  // Wgrywanie wideo
   fileInput.addEventListener('change', () => {
-    const file = fileInput.files[0];
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    video.src = url;
+    const f = fileInput.files[0];
+    if (!f) return;
+    video.src = URL.createObjectURL(f);
     video.onloadedmetadata = () => {
-      usingDemo = false;
-      video.currentTime = 0;
-      setCanvasSize();
-      statusText.textContent = `Załadowano: ${file.name} (${video.videoWidth}×${video.videoHeight})`;
+      usingDemo = false; video.currentTime = 0; setCanvasSize();
+      statusText.textContent = `Załadowano: ${f.name}`;
     };
   });
 
-  // Eksport WebM
-  let recorder = null;
-  let chunks = [];
-
+  let recorder = null, chunks = [];
   function stopExport() {
     if (recorder && recorder.state !== 'inactive') recorder.stop();
-    isExporting = false;
-    exportBtn.disabled = false;
-    exportBtn.textContent = 'Eksport WebM';
+    isExporting = false; exportBtn.disabled = false; exportBtn.textContent = 'Eksport';
   }
 
   exportBtn.addEventListener('click', () => {
-    if (typeof MediaRecorder === 'undefined') {
-      statusText.textContent = 'Twoja przeglądarka nie obsługuje MediaRecorder.';
-      return;
-    }
+    if (typeof MediaRecorder === 'undefined') return;
     chunks = [];
     const stream = preview.captureStream(30);
-    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-      ? 'video/webm;codecs=vp9'
-      : 'video/webm';
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
     recorder = new MediaRecorder(stream, { mimeType: mime });
-    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+    recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
     recorder.onstop = () => {
-      const blob = new Blob(chunks, { type: 'video/webm' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
+      a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
       a.download = 'rampstudio-export.webm';
       a.click();
-      statusText.textContent = 'Gotowe! Pobrano plik rampstudio-export.webm';
+      statusText.textContent = 'Pobrano rampstudio-export.webm';
     };
-
-    if (usingDemo) demoTime = 0;
-    else video.currentTime = 0;
-
-    isExporting = true;
-    isPlaying = true;
-    playBtn.textContent = 'Pause';
-    exportBtn.disabled = true;
-    exportBtn.textContent = 'Nagrywanie...';
-    statusText.textContent = 'Eksportowanie w trakcie — poczekaj do końca klipu.';
+    if (usingDemo) demoTime = 0; else video.currentTime = 0;
+    isExporting = true; isPlaying = true; playBtn.textContent = 'Pause';
+    exportBtn.disabled = true; exportBtn.textContent = 'Nagrywanie...';
     recorder.start();
-    if (!usingDemo) video.play().catch(() => {});
+    if (!usingDemo) video.play().catch(()=>{});
   });
 
   setCanvasSize();
+  renderMarkersChips();
   requestAnimationFrame(loop);
 })();
 </script>

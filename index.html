@@ -796,4 +796,352 @@
 
     markers.forEach((m, i) => {
       const mx = 14 + m.t * (w - 28);
-      drawMarkerOverlay(bCtx
+      drawMarkerOverlay(bCtx, mx, h, `M${i + 1}`, i === selectedMarker);
+    });
+  }
+
+  function drawCurve(normT) {
+    const w = curveCanvas.width, h = curveCanvas.height;
+    cCtx.clearRect(0, 0, w, h);
+    cCtx.font = 'bold 13px sans-serif';
+    cCtx.fillStyle = '#cbd5e1';
+    [0.5, 1, 2, 3, 4].forEach(v => {
+      const y = speedToY(v);
+      cCtx.strokeStyle = v === 1 ? 'rgba(255,255,255,.42)' : 'rgba(255,255,255,.14)';
+      cCtx.lineWidth = v === 1 ? 2 : 1.2;
+      cCtx.beginPath(); cCtx.moveTo(PAD_X, y); cCtx.lineTo(w - PAD_X, y); cCtx.stroke();
+      cCtx.fillText(`${v.toFixed(1)}x`, 4, y - 4);
+    });
+    const line = () => { for (let i = 0; i <= 140; i++) cCtx.lineTo(tToX(i / 140), speedToY(sampleSpeed(i / 140))); };
+    cCtx.beginPath(); cCtx.moveTo(tToX(0), speedToY(1)); line(); cCtx.lineTo(tToX(1), speedToY(1)); cCtx.closePath();
+    cCtx.fillStyle = 'rgba(255,77,79,.22)'; cCtx.fill();
+    cCtx.beginPath(); line(); cCtx.strokeStyle = '#ff4d4f'; cCtx.lineWidth = 4; cCtx.stroke();
+    const px = tToX(normT);
+    cCtx.strokeStyle = '#38bdf8'; cCtx.lineWidth = 2.5;
+    cCtx.beginPath(); cCtx.moveTo(px, 0); cCtx.lineTo(px, h); cCtx.stroke();
+    markers.forEach((m, i) => drawMarkerOverlay(cCtx, tToX(m.t), h, `M${i + 1}`, i === selectedMarker));
+    points.forEach((p, i) => {
+      const active = i === dragCurveIdx || i === selectedPtIdx;
+      cCtx.beginPath(); cCtx.arc(tToX(p.t), speedToY(p.s), active ? 13 : 10, 0, Math.PI * 2);
+      cCtx.fillStyle = active ? '#ff4d4f' : '#fff'; cCtx.fill();
+      cCtx.lineWidth = 3; cCtx.strokeStyle = active ? '#fff' : '#ff4d4f'; cCtx.stroke();
+    });
+  }
+
+  function drawCover(ctx, src, sw, sh, dw, dh) {
+    const k = Math.max(dw / sw, dh / sh);
+    ctx.drawImage(src, (dw - sw * k) / 2, (dh - sh * k) / 2, sw * k, sh * k);
+  }
+
+  function renderDemo(ctx, w, h, t) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    const a = (t % demoDuration) / demoDuration * Math.PI * 2;
+    const cx = w / 2 + Math.sin(a * 2) * w * 0.28, cy = h / 2 + Math.cos(a) * h * 0.28;
+    [[0.08, '#fff'], [0.05, '#38bdf8']].forEach(([r, c]) => {
+      ctx.beginPath(); ctx.arc(cx, cy, Math.min(w, h) * r, 0, Math.PI * 2); ctx.fillStyle = c; ctx.fill();
+    });
+  }
+
+  function captureFrame(off) {
+    off = off || document.createElement('canvas');
+    off.width = preview.width; off.height = preview.height;
+    const o = off.getContext('2d');
+    if (usingDemo) renderDemo(o, off.width, off.height, demoTime);
+    else if (video.readyState >= 2) drawCover(o, video, video.videoWidth, video.videoHeight, off.width, off.height);
+    return off;
+  }
+
+  const helper = document.createElement('canvas');
+  const xCtx = helper.getContext('2d');
+  const canFilter = 'filter' in CanvasRenderingContext2D.prototype;
+
+  // Zapas dla Safari, które nie ma ctx.filter
+  function filterPixels(ctx, w, h, css) {
+    const val = (n, d) => { const m = css.match(n + '\\(([-\\d.]+)'); return m ? +m[1] : d; };
+    const c = val('contrast', 1), s = val('grayscale', 0) ? 0 : val('saturate', 1), b = val('brightness', 1), sep = val('sepia', 0);
+    const img = ctx.getImageData(0, 0, w, h), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const l = 0.213 * d[i] + 0.715 * d[i + 1] + 0.072 * d[i + 2];
+      for (let k = 0; k < 3; k++) {
+        const v = l + (d[i + k] - l) * s + l * sep * [0.2, 0.05, -0.2][k];
+        d[i + k] = ((v - 128) * c + 128) * b;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  function applyLutAndHalation() {
+    const w = preview.width, h = preview.height;
+    const lut = LUTS[activeLut], str = lutAmt.value / 100;
+    if (str > 0.01) {
+      if (lut.filter !== 'none') {
+        xCtx.clearRect(0, 0, w, h);
+        if (canFilter) xCtx.filter = lut.filter;
+        xCtx.drawImage(preview, 0, 0);
+        if (canFilter) xCtx.filter = 'none'; else filterPixels(xCtx, w, h, lut.filter);
+        pCtx.save(); pCtx.globalAlpha = str; pCtx.drawImage(helper, 0, 0); pCtx.restore();
+      }
+      [[lut.shadowTint, 'soft-light'], [lut.tint, lut.mode]].forEach(([color, mode]) => {
+        if (!color) return;
+        pCtx.save(); pCtx.globalCompositeOperation = mode; pCtx.globalAlpha = str;
+        pCtx.fillStyle = color; pCtx.fillRect(0, 0, w, h); pCtx.restore();
+      });
+    }
+    const hal = HALATIONS[activeHal], amt = halAmt.value / 100;
+    if (!hal.color || amt <= 0.01) return;
+    // Poświata: mały obraz jasnych partii rozciągnięty z wygładzaniem (bez ctx.filter)
+    halCanvas.width = Math.max(16, Math.round(w / hal.blur));
+    halCanvas.height = Math.max(16, Math.round(h / hal.blur));
+    const sw = halCanvas.width, sh = halCanvas.height;
+    hCtx.drawImage(preview, 0, 0, sw, sh);
+    const img = hCtx.getImageData(0, 0, sw, sh), d = img.data;
+    const rgb = hal.color.match(/\d+/g).map(Number);
+    for (let i = 0; i < d.length; i += 4) {
+      const l = 0.213 * d[i] + 0.715 * d[i + 1] + 0.072 * d[i + 2];
+      d[i] = rgb[0]; d[i + 1] = rgb[1]; d[i + 2] = rgb[2]; d[i + 3] = (l - 130) * 2.4;
+    }
+    hCtx.putImageData(img, 0, 0);
+    pCtx.save(); pCtx.globalCompositeOperation = 'screen'; pCtx.globalAlpha = Math.min(1, hal.alpha * amt);
+    pCtx.imageSmoothingQuality = 'high'; pCtx.drawImage(halCanvas, 0, 0, w, h); pCtx.restore();
+  }
+
+  function render() {
+    const dur = getDuration(), t = getCurrentTime(), normT = dur > 0 ? t / dur : 0;
+    const sp = sampleSpeed(normT);
+    if (!usingDemo) video.playbackRate = sp;
+    const tier = BLUR_TIERS[activeTier], lvl = sampleBlurLevel(normT);
+    const amt = blurAmt.value / 100 * tier.mult * lvl * Math.max(0.5, sp / 1.5);
+    const max = +blurSamples.value;
+    let spare;
+    while (frameHistory.length >= max) spare = frameHistory.shift();
+    frameHistory.push(captureFrame(spare));
+    const w = preview.width, h = preview.height;
+    if (helper.width !== w || helper.height !== h) { helper.width = w; helper.height = h; }
+    xCtx.clearRect(0, 0, w, h);
+    frameHistory.forEach((f, i) => {
+      xCtx.globalAlpha = 1 / (i + 1);
+      xCtx.drawImage(f, activeTier === 'super' ? (frameHistory.length - 1 - i) * 0.5 : 0, 0);
+    });
+    xCtx.globalAlpha = 1;
+    pCtx.clearRect(0, 0, w, h);
+    pCtx.drawImage(frameHistory[frameHistory.length - 1], 0, 0);
+    pCtx.save(); pCtx.globalAlpha = Math.min(0.9, amt * tier.trail); pCtx.drawImage(helper, 0, 0); pCtx.restore();
+    applyLutAndHalation();
+    curTimeEl.textContent = t.toFixed(2) + 's';
+    durTimeEl.textContent = dur.toFixed(2) + 's';
+    speedLabel.textContent = sp.toFixed(2) + 'x';
+    blurModeLabel.textContent = `${tier.name} (${Math.round(lvl * 100)}%)`;
+    hud.textContent = `${sp.toFixed(2)}x • ${tier.name}`;
+    drawTimeline(normT); drawBlurTimeline(normT); drawCurve(normT);
+  }
+
+  function loop(ts) {
+    const dt = lastTs ? (ts - lastTs) / 1000 : 0;
+    lastTs = ts;
+    if (isPlaying) {
+      if (usingDemo) {
+        demoTime += dt * sampleSpeed(demoTime / demoDuration);
+        if (demoTime >= demoDuration) { demoTime = 0; if (isExporting) stopExport(); }
+      } else if (video.ended) {
+        isPlaying = false; playBtn.textContent = 'Play'; if (isExporting) stopExport();
+      }
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  const pos = (cv, e) => {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+  };
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const padT = (cv, x) => clamp01((x - 14) / (cv.width - 28));
+  const drag = (cv, down, move, up) => {
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); down(pos(cv, e)); });
+    cv.addEventListener('pointermove', e => { if (dragMode) move(pos(cv, e)); });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { if (up) up(); dragMode = null; dragCurveIdx = -1; }));
+  };
+
+  drag(tlCanvas, ({ x }) => {
+    const n = padT(tlCanvas, x);
+    const hit = markers.findIndex(m => Math.abs(m.t - n) < 0.04);
+    if (hit !== -1) { selectedMarker = hit; dragMode = 'marker'; renderMarkersChips(); }
+    else { dragMode = 'scrub'; seekToNorm(n); }
+  }, ({ x }) => {
+    const n = padT(tlCanvas, x);
+    if (dragMode === 'scrub') seekToNorm(n);
+    else { markers[selectedMarker].t = n; renderMarkersChips(); }
+  }, () => {
+    const chosen = markers[selectedMarker];
+    markers.sort((a, b) => a.t - b.t);
+    selectedMarker = markers.indexOf(chosen);
+    renderMarkersChips();
+  });
+
+  const blurY = m => blurTlCanvas.height - 12 - m.level * (blurTlCanvas.height - 34);
+  drag(blurTlCanvas, ({ x, y }) => {
+    const hit = blurMarks.findIndex(m => Math.hypot(x - 14 - m.t * (blurTlCanvas.width - 28), y - blurY(m)) < 30);
+    if (hit !== -1) { selectedBlurMark = hit; dragMode = 'blur-marker'; }
+    else { dragMode = 'blur-scrub'; seekToNorm(padT(blurTlCanvas, x)); }
+  }, ({ x, y }) => {
+    const t = padT(blurTlCanvas, x);
+    if (dragMode === 'blur-scrub') return seekToNorm(t);
+    const m = blurMarks[selectedBlurMark];
+    m.t = t; m.level = Math.max(0.05, Math.min(1, 1 - (y - 22) / (blurTlCanvas.height - 34)));
+  }, () => {
+    const chosen = blurMarks[selectedBlurMark];
+    blurMarks.sort((a, b) => a.t - b.t);
+    selectedBlurMark = blurMarks.indexOf(chosen);
+  });
+
+  drag(curveCanvas, ({ x, y }) => {
+    dragCurveIdx = selectedPtIdx = points.findIndex(p => Math.hypot(x - tToX(p.t), y - speedToY(p.s)) < 42);
+    if (dragCurveIdx !== -1) dragMode = 'curve';
+  }, ({ x, y }) => {
+    const i = dragCurveIdx, p = points[i];
+    if (i > 0 && i < points.length - 1) p.t = Math.max(points[i - 1].t + 0.02, Math.min(points[i + 1].t - 0.02, xToT(x)));
+    p.s = yToSpeed(y);
+  });
+
+  function addPoint(t, s) {
+    const p = { t, s };
+    points.push(p); points.sort((a, b) => a.t - b.t);
+    selectedPtIdx = points.indexOf(p);
+  }
+  curveCanvas.addEventListener('dblclick', e => {
+    const { x, y } = pos(curveCanvas, e), t = xToT(x);
+    if (t > 0.02 && t < 0.98) addPoint(t, yToSpeed(y));
+  });
+  addPtBtn.addEventListener('click', () => {
+    const t = Math.max(0.03, Math.min(0.97, getCurrentTime() / getDuration()));
+    addPoint(t, sampleSpeed(t));
+  });
+  delPtBtn.addEventListener('click', () => {
+    if (selectedPtIdx > 0 && selectedPtIdx < points.length - 1) { points.splice(selectedPtIdx, 1); selectedPtIdx = -1; }
+  });
+
+  addBlurMarkBtn.addEventListener('click', () => {
+    const t = clamp01(getCurrentTime() / getDuration());
+    const m = { t, level: { super: 1, medium: 0.75, normal: 0.45 }[activeTier] };
+    blurMarks.push(m); blurMarks.sort((a, b) => a.t - b.t);
+    selectedBlurMark = blurMarks.indexOf(m);
+    statusText.textContent = `Dodano Blur Mark w ${(t * getDuration()).toFixed(2)}s.`;
+  });
+  delBlurMarkBtn.addEventListener('click', () => {
+    if (blurMarks.length > 2 && selectedBlurMark !== -1) { blurMarks.splice(selectedBlurMark, 1); selectedBlurMark = -1; }
+  });
+
+  function pick(groupId, attr, cls, fn) {
+    document.getElementById(groupId).addEventListener('click', e => {
+      const btn = e.target.closest(`button[data-${attr}]`);
+      if (!btn) return;
+      document.querySelectorAll(`#${groupId} button`).forEach(b => b.classList.remove(cls));
+      btn.classList.add(cls);
+      fn(btn.dataset[attr]);
+    });
+  }
+  pick('blurTierGroup', 'tier', 'blur-active', v => {
+    activeTier = v;
+    blurSamples.value = blurSamplesLabel.textContent = BLUR_TIERS[v].samples;
+    statusText.textContent = `Tryb Motion Blur: ${BLUR_TIERS[v].name}.`;
+  });
+  pick('presetGroup', 'preset', 'active', v => { points = presets[v].map(p => ({ ...p })); selectedPtIdx = -1; });
+  pick('ratioGroup', 'ratio', 'active', v => { selectedRatio = v; setCanvasSize(); });
+
+  markBtn.addEventListener('click', () => {
+    const t = clamp01(getCurrentTime() / getDuration());
+    const m = { t, speed: sampleSpeed(t) };
+    markers.push(m); markers.sort((a, b) => a.t - b.t);
+    selectedMarker = markers.indexOf(m);
+    renderMarkersChips();
+  });
+  delMarkBtn.addEventListener('click', () => {
+    if (selectedMarker === -1) return;
+    markers.splice(selectedMarker, 1);
+    selectedMarker = Math.min(selectedMarker, markers.length - 1);
+    renderMarkersChips();
+  });
+
+  blurAmt.addEventListener('input', () => { blurAmtLabel.textContent = blurAmt.value + '%'; });
+  blurSamples.addEventListener('input', () => { blurSamplesLabel.textContent = blurSamples.value; });
+  playBtn.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    playBtn.textContent = isPlaying ? 'Pause' : 'Play';
+    if (!usingDemo) isPlaying ? video.play().catch(() => {}) : video.pause();
+  });
+  demoBtn.addEventListener('click', () => {
+    usingDemo = true; isPlaying = false; playBtn.textContent = 'Play';
+    video.pause(); demoTime = 0; markers = []; selectedMarker = -1;
+    setCanvasSize(); renderMarkersChips();
+  });
+  fileInput.addEventListener('change', () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    video.onloadedmetadata = () => {
+      usingDemo = false; isPlaying = false; playBtn.textContent = 'Play';
+      markers = []; selectedMarker = -1; video.currentTime = 0;
+      setCanvasSize(); renderMarkersChips(); fileInput.value = '';
+      statusText.textContent = `Załadowano: ${f.name}`;
+    };
+    video.onerror = () => { statusText.textContent = 'Nie można odczytać tego filmu.'; };
+    video.src = URL.createObjectURL(f);
+  });
+
+  let recorder = null, chunks = [], audioCtx = null, audioDest = null;
+  const appEl = document.querySelector('.app');
+  function audioTrack() {
+    if (!audioCtx) {
+      audioCtx = new AudioContext();
+      const src = audioCtx.createMediaElementSource(video);
+      audioDest = audioCtx.createMediaStreamDestination();
+      src.connect(audioDest); src.connect(audioCtx.destination);
+    }
+    audioCtx.resume();
+    return audioDest.stream.getAudioTracks()[0];
+  }
+  function stopExport() {
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    isExporting = false; isPlaying = false;
+    video.pause(); video.muted = true; playBtn.textContent = 'Play';
+    exportBtn.disabled = fileInput.disabled = false; exportBtn.textContent = 'Eksport';
+    appEl.style.pointerEvents = '';
+  }
+  exportBtn.addEventListener('click', async () => {
+    if (typeof MediaRecorder === 'undefined') { statusText.textContent = 'Brak obsługi eksportu.'; return; }
+    exportBtn.disabled = fileInput.disabled = true; exportBtn.textContent = 'Nagrywanie...';
+    appEl.style.pointerEvents = 'none';
+    isPlaying = false; frameHistory = []; demoTime = 0;
+    try {
+      const mime = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+        .find(m => MediaRecorder.isTypeSupported(m));
+      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+      const stream = preview.captureStream(30);
+      if (!usingDemo) {
+        stream.addTrack(audioTrack()); video.muted = false; video.pause();
+        if (video.currentTime > 0) await new Promise(r => { video.addEventListener('seeked', r, { once: true }); video.currentTime = 0; });
+        await video.play();
+      }
+      chunks = [];
+      recorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12000000 });
+      recorder.ondataavailable = e => e.data.size && chunks.push(e.data);
+      recorder.onstop = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(chunks, { type: mime }));
+        a.download = `rampstudio-export.${ext}`; a.click();
+        statusText.textContent = `Pobrano ${a.download}`;
+      };
+      recorder.start();
+      isExporting = true; isPlaying = true; playBtn.textContent = 'Pause';
+    } catch (err) { stopExport(); statusText.textContent = 'Błąd eksportu: ' + err.message; }
+  });
+  setFxDrawerOpen(false);
+  setCanvasSize();
+  renderMarkersChips();
+  updateFxLabels();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
